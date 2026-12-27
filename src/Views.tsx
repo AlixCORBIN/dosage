@@ -1,5 +1,5 @@
 import { css, entries, fullName, mix, playerRates, suggest, textOn, zoneKey, zoneName, type Entry, type Game, type Rates } from './model'
-import { seedOf } from './seeds'
+import { CONTESTED, START, seedOf } from './seeds'
 
 type Go = (gameId: string, roleId: string) => void
 
@@ -15,17 +15,27 @@ export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
   }).filter((e) => e.role.debated || e.differs)
   return (
     <section className="view">
-      <h2>{list.length ? `${list.length} ${list.length > 1 ? 'places' : 'place'} à débattre` : 'Rien à débattre'}</h2>
-      <p>Les rôles marqués « À débattre », et ceux que tu as sortis de leur zone de départ.</p>
+      <h2>Tes débats</h2>
+      <p>{list.length ? '' : 'Aucun pour l’instant. '}Ici arrivent les rôles marqués « À débattre », et ceux que tu as sortis de leur zone de départ.</p>
       {list.map((e) => (
         <article key={`${e.game.id}:${e.role.id}`}>
           <h3>{fullName(e)}</h3>
           <div className="duel">
             <Sample rates={e.role} who="Toi" />
-            {e.model && (e.differs || css(mix(e.model)) !== css(mix(e.role))) && <Sample rates={e.model} who={e.game.origin === 'video' ? 'Vidéo' : 'Départ'} />}
+            {e.model && (e.differs || css(mix(e.model)) !== css(mix(e.role))) && <Sample rates={e.model} who="Départ" />}
           </div>
           <p>{e.role.why || 'Pas encore d’argument.'}</p>
           <button type="button" onClick={() => onGo(e.game.id, e.role.id)}>{e.role.why ? 'Revoir la place' : 'Écrire un argument'}</button>
+        </article>
+      ))}
+      <h2 className="second">Contre la vidéo</h2>
+      <p>Le débat de départ a sorti ces jeux de la zone donnée par Cam.</p>
+      {CONTESTED.map((c) => (
+        <article key={`${c.gameId}:${c.roleId}`}>
+          <h3>{c.name}</h3>
+          <p>Vidéo : <b>{c.videoZone}</b>. Débat : <b>{zoneName(c.rates)}</b>.</p>
+          <p>{c.verdict}</p>
+          <button type="button" onClick={() => onGo(c.gameId, c.roleId)}>Ouvrir {c.name}</button>
         </article>
       ))}
     </section>
@@ -41,7 +51,7 @@ export function Profile({ games, onGo }: { games: Game[]; onGo: Go }) {
       <section className="view">
         <h2>Ta couleur de joueur</h2>
         <p>Elle se mélange à partir de tes avis. Il en faut au moins trois, dont un jeu aimé. Tu en as {rated.length}.</p>
-        <button type="button" className="solid" onClick={() => onGo('league-of-legends', 'r0')}>Donner un avis</button>
+        <button type="button" className="solid" onClick={() => onGo(START.g, START.r)}>Donner un avis</button>
       </section>
     )
   const me = playerRates(liked.map((e) => e.role))

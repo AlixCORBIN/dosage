@@ -10,7 +10,9 @@ Le modèle vient de la vidéo « Quel Type de Joueur es-tu Vraiment ? » de Cam 
 
 Chaque ensemble est une encre. Les trois taux d'un rôle se mélangent et lui donnent sa couleur. On règle un taux avec sa barre, ou on glisse le jeton sur le schéma comme dans un sélecteur de couleur.
 
-Les zones des jeux marqués « Zone vue dans la vidéo » viennent de la vidéo. Leurs taux sont estimés, et les découpages par rôle sont des propositions à débattre.
+Un axe compte dans la zone d'un jeu s'il atteint au moins la moitié de son axe le plus fort (`SHARE` dans `src/model.ts`).
+
+Les taux de départ viennent d'un débat entre agents Claude, avec un argument pour et un argument contre par axe. Ils sont dans `src/data/classement-initial.json`, à corriger librement.
 
 ## Lancer
 

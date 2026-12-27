@@ -1,0 +1,1944 @@
+{
+ "version": 1,
+ "date": "2026-12-27",
+ "origine": "Modèle et champ video : vidéo de Cam, https://youtu.be/EtI5DT7twd8 (jauges mesurées à l'œil sur captures). Scores et arguments pour/contre : six sous-agents Claude. Scores retenus, zones et verdicts : Claude, comme arbitre.",
+ "echelle": {
+  "0-9": "la triche ne change rien",
+  "10-25": "petit avantage",
+  "30-50": "vrai avantage, qui ne suffit pas",
+  "55-75": "fait gagner la plupart du temps",
+  "80-100": "le jeu perd son sens"
+ },
+ "regleZone": "Un axe compte dans la zone s'il atteint au moins la moitié de l'axe le plus fort du jeu ou du rôle.",
+ "jeux": [
+  {
+   "id": "osu",
+   "name": "osu!",
+   "video": {
+    "cite": true,
+    "zone": "Micro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "osu",
+     "name": "",
+     "mi": 100,
+     "ma": 0,
+     "me": 0,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "Les deux camps sont d'accord : une exécution parfaite supprime tout le jeu. C'est le repère haut du micro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 100,
+        "argument": "Cercles, sliders et ordre des notes sont affichés : il ne reste qu'à viser et cliquer au bon moment. Un bot aux inputs parfaits fait 100 % de précision sur n'importe quelle map, il n'y a plus de jeu."
+       },
+       "contre": {
+        "score": 100,
+        "argument": "Rien à retirer : l'ordre, la position et le moment de chaque note sont imposés, il n'y a aucune décision à prendre à la place du joueur. Un bot qui place le curseur et clique juste supprime tout le jeu, c'est le repère du 100."
+       },
+       "retenu": 100
+      },
+      "ma": {
+       "pour": {
+        "score": 5,
+        "argument": "Presque rien à défendre : la carte affiche elle-même quel cercle taper, dans quel ordre et à quel moment. Il reste le choix des mods avant de lancer (Hidden, Hard Rock, Double Time) pour gonfler le score, mais il faut toujours réussir la carte derrière."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "La carte montre chaque cercle, son ordre et son moment : pendant la partie, il n'y a aucune décision à souffler. Choisir ses mods avant de lancer (Hidden, Double Time) ne fait pas mieux jouer un joueur moyen, donc cette triche ne change rien."
+       },
+       "retenu": 0
+      },
+      "me": {
+       "pour": {
+        "score": 0,
+        "argument": "Rien à défendre : les cercles, leur ordre et leur rythme sont fixés dans la beatmap et affichés avant qu'on doive cliquer. Connaître la suite se fait déjà en rejouant la map, et ça ne vise pas à ta place."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "Zéro est juste : la beatmap ne contient aucun tirage et chaque cercle s'affiche avec son cercle d'approche avant le clic. Même sur une map jamais jouée, savoir où sera le prochain cercle ne règle ni la visée ni le rythme."
+       },
+       "retenu": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "geometry-dash",
+   "name": "Geometry Dash",
+   "video": {
+    "cite": true,
+    "zone": "Micro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "geometry-dash",
+     "name": "",
+     "mi": 90,
+     "ma": 5,
+     "me": 5,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "Le timing décide de tout, mais certains passages pièges s'apprennent avant de se réussir. Un cran sous osu!.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 95,
+        "argument": "Un niveau classique est fixe et se joue avec un seul bouton : tout tient à l'instant où on appuie, et un seul contact avec un pic renvoie au début. Avec un timing parfait, même un Demon passe ; seuls quelques passages à mémoriser empêchent le 100."
+       },
+       "contre": {
+        "score": 90,
+        "argument": "Le timing parfait casse le jeu, mais il faut savoir quoi faire : beaucoup de Demons cachent de faux passages et des orbes pièges qu'on apprend en mourant. Le mode plateforme, ajouté avec la 2.2, permet aussi d'aller à gauche ou à droite, de s'arrêter et de repartir d'un checkpoint : ce n'est plus un seul bouton et un retour au début."
+       },
+       "retenu": 90
+      },
+      "ma": {
+       "pour": {
+        "score": 5,
+        "argument": "Dans un niveau classique, le cube avance tout seul et il n'y a qu'un bouton : le niveau impose la solution. Une IA aiderait seulement à trouver le bon trajet dans les passages piégés et les pièces secrètes, ce que quelques essais ou une vidéo donnent déjà."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "Score juste : dans un niveau classique, le décor défile seul et tout se joue sur l'instant où l'on appuie. Les niveaux plateforme ajoutés avec la 2.2 laissent se déplacer librement et contiennent un peu de recherche de chemin, ce qui justifie 5 plutôt que 0, pas davantage."
+       },
+       "retenu": 5
+      },
+      "me": {
+       "pour": {
+        "score": 5,
+        "argument": "Un niveau est identique à chaque essai : la seule surprise, c'est un faux passage ou un pic caché au premier passage. Une fois le piège vu, il ne reste que le saut à réussir."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "5 est juste : un faux passage ne piège qu'une fois, puisque le niveau revient à l'identique après chaque mort. Le mode entraînement, avec ses points de contrôle, permet déjà de découvrir toute la suite avant l'essai sérieux."
+       },
+       "retenu": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "hill-climb-racing",
+   "name": "Hill Climb Racing",
+   "video": {
+    "cite": true,
+    "zone": "Micro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "hill-climb-racing",
+     "name": "",
+     "mi": 55,
+     "ma": 25,
+     "me": 5,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "Le dosage gaz-frein reste le cœur du jeu, mais l'essence et les améliorations limitent la distance. Moins micro que son étiquette le laisse penser.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 60,
+        "argument": "Deux pédales, gaz et frein, qui servent aussi à faire pivoter la voiture en l'air : un dosage parfait supprime les retournements qui brisent la nuque du pilote et finissent la partie. Je ne monte pas plus haut, car l'essence et les améliorations achetées limitent aussi la distance."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Un dosage parfait évite les retournements, mais la course s'arrête aussi quand le réservoir est vide, et une Jeep sans améliorations de moteur ni de pneus cale dans les grosses côtes. C'est un vrai avantage, qui ne remplace pas les pièces à investir."
+       },
+       "retenu": 55
+      },
+      "ma": {
+       "pour": {
+        "score": 30,
+        "argument": "Entre les courses, il faut répartir les pièces entre moteur, suspension, pneus et 4 roues motrices, puis choisir quel véhicule amener sur quelle carte. Une IA éviterait les achats inutiles et dirait quand sauver l'essence plutôt que tenter une figure, mais elle n'empêche pas de se retourner sur une bosse."
+       },
+       "contre": {
+        "score": 20,
+        "argument": "Les améliorations se résument à quatre jauges par véhicule, et une pièce mal dépensée se regagne en quelques courses. L'IA accélère la progression, mais la distance se joue sur le dosage gaz-frein : au sommet d'une bosse, c'est lui qui évite de se retourner sur la tête du conducteur."
+       },
+       "retenu": 25
+      },
+      "me": {
+       "pour": {
+        "score": 5,
+        "argument": "On ne voit qu'un bout de la piste, donc connaître la prochaine bosse ou le prochain bidon d'essence aide à doser l'accélérateur. Mais les pistes ne changent pas d'une partie à l'autre, et on les apprend vite."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "5 suffit : connaître la bosse suivante aide à doser l'accélérateur une fois, mais on revient sans cesse sur les mêmes décors et on finit par retenir les passages qui retournent la voiture. Le vrai problème reste de garder l'équilibre en l'air avec le gaz et le frein."
+       },
+       "retenu": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "superhot",
+   "name": "Superhot",
+   "video": {
+    "cite": true,
+    "zone": "Micro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "superhot",
+     "name": "",
+     "mi": 30,
+     "ma": 45,
+     "me": 15,
+     "zone": "Mi-acro",
+     "contreditVideo": true,
+     "verdict": "Le temps presque arrêté enlève la pression du réflexe : on cherche surtout le bon ordre d'action. Le macro passe devant, contre l'avis de la vidéo.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 35,
+        "argument": "Il faut encore viser devant des ennemis en mouvement, trancher une balle au katana et rattraper une arme au vol. Mais le temps ralentit presque à l'arrêt quand on ne bouge pas, ce qui retire l'essentiel de la pression : je ne défends donc pas un score de jeu de réflexes."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Le temps avance à peine quand on reste immobile : on peut observer chaque balle rouge et préparer son tir avant de bouger. Une visée parfaite évite de rater un tir à anticiper, mais ne dit pas quel ennemi traiter d'abord ni où se mettre, et c'est là qu'on meurt."
+       },
+       "retenu": 30
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Le temps n'avance presque que quand on bouge, donc on peut s'arrêter pour choisir qui abattre d'abord, quelle arme attraper au vol et par où passer entre les balles. Une IA qui donne cet ordre résout une bonne partie de chaque salle ; il reste à viser et à esquiver sans se faire toucher une seule fois."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "L'arrêt du temps donne aussi au joueur moyen le loisir de trouver l'ordre des cibles seul, et un échec relance aussitôt une salle où les ennemis arrivent de façon très semblable. L'IA économise des essais, plus que dans Ghostrunner où tout va vite, mais une seule balle mal esquivée annule son plan."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 20,
+        "argument": "Des ennemis arrivent dans ton dos et l'écran ne montre pas leurs tirs hors champ : savoir d'où vient la prochaine balle évite des morts, car un seul impact tue. Le temps ralenti laisse toutefois déjà regarder autour de soi, d'où un petit avantage seulement."
+       },
+       "contre": {
+        "score": 10,
+        "argument": "20 est trop haut, il faut le même 10 qu'à Ghostrunner : dans les deux cas un coup tue et on recommence aussitôt une scène courte dont on a appris les arrivées. Superhot laisse en plus tourner la tête et suivre les traînées rouges des balles pendant que le temps est presque arrêté."
+       },
+       "retenu": 15
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "ghostrunner",
+   "name": "Ghostrunner",
+   "video": {
+    "cite": true,
+    "zone": "Micro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "ghostrunner",
+     "name": "",
+     "mi": 80,
+     "ma": 20,
+     "me": 10,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "On connaît vite le plan de la salle, et on meurt quand même au moindre geste raté. La vidéo a raison, c'est du micro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 85,
+        "argument": "Un seul coup tue le héros comme la plupart des ennemis, donc chaque esquive en l'air, course au mur et déviation de balle doit tomber juste. Avec une exécution parfaite, les salles qui demandent des dizaines d'essais passent très vite ; il reste seulement à choisir l'ordre des cibles."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Mourir en un coup rend l'exécution capitale, et des gestes parfaits cassent bien le jeu. Mais on recommence une salle aussi pour trouver son parcours : quel mur prendre, quel tireur éliminer d'abord, quand garder son ralenti en l'air, ce que des mains parfaites ne disent pas."
+       },
+       "retenu": 80
+      },
+      "ma": {
+       "pour": {
+        "score": 25,
+        "argument": "Chaque arène est un petit problème de trajet : quel ennemi tuer d'abord, quel mur ou grappin prendre, quand garder sa jauge de compétence. Mais on meurt en un coup et on réessaie aussitôt, donc on trouve vite le plan soi-même et le plus dur reste de l'exécuter."
+       },
+       "contre": {
+        "score": 20,
+        "argument": "Les arènes se recommencent instantanément et les ennemis sont placés au même endroit : après quelques morts, on sait déjà qui tuer en premier. Le plan de l'IA économise ces essais, mais il faut toujours enchaîner course sur les murs, ruée et coup de sabre sans être touché une fois."
+       },
+       "retenu": 20
+      },
+      "me": {
+       "pour": {
+        "score": 10,
+        "argument": "Une balle suffit à tuer, donc connaître la position des tireurs avant d'entrer dans la salle épargne quelques essais. Mais on recommence aussitôt face aux mêmes ennemis, ce qui donne cette information gratuitement."
+       },
+       "contre": {
+        "score": 10,
+        "argument": "10 est juste : repérer d'avance les tireurs d'une salle épargne quelques morts, mais on réapparaît aussitôt devant les mêmes ennemis. Une fois leur place connue, il reste à enchaîner course murale, esquive et coup de sabre sans se faire toucher."
+       },
+       "retenu": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "2048",
+   "name": "2048",
+   "video": {
+    "cite": true,
+    "zone": "Macro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "2048",
+     "name": "",
+     "mi": 0,
+     "ma": 100,
+     "me": 20,
+     "zone": "Macro",
+     "contreditVideo": false,
+     "verdict": "Suivre une IA revient à la laisser jouer. C'est le repère haut du macro, avec un peu de hasard dans les tuiles.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 0,
+        "argument": "Quatre directions, aucun chrono : glisser vers la gauche ne peut pas être mieux ou moins bien exécuté. La triche micro ne change rien, je ne défends aucun point."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "Zéro est le seul score possible : un glissement vers la gauche donne le même résultat quelle que soit la main, et aucun chrono ne presse. Le jeu sert de repère bas à l'axe."
+       },
+       "retenu": 0
+      },
+      "ma": {
+       "pour": {
+        "score": 100,
+        "argument": "Il n'y a que quatre directions, aucune limite de temps et toute la grille est visible : suivre l'IA revient à la laisser jouer. Les bons programmes atteignent 2048 presque à chaque partie malgré l'apparition aléatoire des 2 et des 4, donc le jeu n'a plus d'intérêt."
+       },
+       "contre": {
+        "score": 100,
+        "argument": "Score juste, rien à retirer : quatre directions, aucun chrono, une grille entièrement visible, donc suivre l'IA revient à la regarder jouer. La tuile qui apparaît au hasard ne sauve pas le jeu, car un bon programme atteint 2048 presque à chaque partie."
+       },
+       "retenu": 100
+      },
+      "me": {
+       "pour": {
+        "score": 25,
+        "argument": "Après chaque coup, une tuile 2 ou 4 apparaît sur une case vide au hasard : connaître la case et la valeur évite le blocage quand la grille est presque pleine. Il faut encore savoir construire sa chaîne de tuiles, donc l'aide reste modeste pour un joueur moyen."
+       },
+       "contre": {
+        "score": 20,
+        "argument": "Seul le lieu et la valeur de la prochaine tuile sont cachés, et la valeur est un 2 neuf fois sur dix. Un joueur moyen perd surtout parce qu'il sort sa grosse tuile du coin, une erreur que connaître le tirage ne corrige pas : l'avantage reste petit."
+       },
+       "retenu": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "satisfactory",
+   "name": "Satisfactory",
+   "video": {
+    "cite": true,
+    "zone": "Macro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "satisfactory",
+     "name": "",
+     "mi": 5,
+     "ma": 85,
+     "me": 5,
+     "zone": "Macro",
+     "contreditVideo": false,
+     "verdict": "Tout est dans le plan de l'usine. Un cran sous 2048, car il reste à construire et à explorer.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 5,
+        "argument": "Poser les convoyeurs droit et mieux tirer sur les créatures fait gagner un peu de temps. Mais une usine mal calculée reste mal calculée, et la grille des fondations aligne déjà les bâtiments."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "Rien à baisser vraiment : les machines produisent seules et les bâtiments s'alignent sur les fondations. Mieux viser les créatures ou sauter sans tomber fait gagner quelques minutes, pas une usine qui tourne."
+       },
+       "retenu": 5
+      },
+      "ma": {
+       "pour": {
+        "score": 90,
+        "argument": "Tout le jeu consiste à décider : quelles recettes alternatives prendre, combien de machines par étape, où placer trains et centrales. Une IA qui donne le plan complet enlève le casse-tête ; il reste à poser les bâtiments et à explorer, ce qui prend du temps mais ne demande presque aucune adresse."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Des calculateurs en ligne donnent déjà les recettes et le nombre de machines, et le jeu garde son intérêt : il faut encore poser les convoyeurs, explorer pour trouver les disques durs et construire une usine à son goût. Une IA qui dessine tout le plan enlève bien le casse-tête, d'où 80, mais elle vide moins le jeu que dans 2048."
+       },
+       "retenu": 85
+      },
+      "me": {
+       "pour": {
+        "score": 5,
+        "argument": "Les recettes sont connues et la carte n'est pas générée au hasard : voir tout ce qui est caché révèle surtout des gisements, des limaces et des épaves plus tôt. Ça ne règle ni les ratios de production ni la logistique."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "5 est juste : le seul vrai tirage est celui des recettes alternatives tirées des disques durs, et le jeu laisse choisir parmi plusieurs. Même avec l'option récente qui mélange le type des gisements, un scanner les repère, et l'usine reste à construire."
+       },
+       "retenu": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "among-us",
+   "name": "Among Us",
+   "video": {
+    "cite": true,
+    "zone": "Méso",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "among-us",
+     "name": "",
+     "mi": 5,
+     "ma": 35,
+     "me": 85,
+     "zone": "Méso",
+     "contreditVideo": false,
+     "verdict": "Savoir qui est imposteur vide presque la partie de son sens. Il faut encore convaincre, et la triche sert peu à l'imposteur.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 5,
+        "argument": "Les tâches comme le glissement de carte ou les astéroïdes iraient un peu plus vite. Le kill se fait avec un bouton à portée, sans visée, et la réunion se joue à la parole : l'effet s'arrête là."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "Glisser sa carte du premier coup fait gagner quelques secondes, et tuer demande seulement d'être à portée et d'appuyer sur un bouton. Aucun geste parfait n'évite d'être éjecté par un vote, donc on reste dans la zone où la triche ne change rien."
+       },
+       "retenu": 5
+      },
+      "ma": {
+       "pour": {
+        "score": 40,
+        "argument": "Une IA qui recoupe les trajets vus, les tâches visuelles, les alibis et les votes repère les contradictions qu'un joueur moyen oublie, et conseille l'imposteur sur quel sabotage lancer et quand se servir d'une trappe. Elle ne voit pourtant pas le meurtre hors écran, et il faut encore convaincre les autres."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "L'IA n'a pour matière que ce que le joueur a vu de ses yeux et ce que les autres racontent, et l'hôte peut couper les tâches visuelles et rendre les votes anonymes. Elle repère un alibi contradictoire, mais le meurtre commis dans une autre pièce lui échappe et la réunion se gagne en convainquant."
+       },
+       "retenu": 35
+      },
+      "me": {
+       "pour": {
+        "score": 90,
+        "argument": "Si tu sais qui est imposteur, tu peux le surveiller, prévoir son prochain meurtre et l'accuser dès la première réunion. Il reste à convaincre les autres de voter, seule raison de ne pas mettre 100."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Connaître les imposteurs change tout pour un équipier, mais la triche ne révèle presque rien à celui qui est imposteur, puisqu'il connaît déjà les rôles. L'équipier doit en plus survivre jusqu'à la réunion et faire voter les autres sans preuve, d'où 80 plutôt que 90."
+       },
+       "retenu": 85
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "loup-garou",
+   "name": "Loup-garou",
+   "video": {
+    "cite": true,
+    "zone": "Méso",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "loup-garou",
+     "name": "",
+     "mi": 0,
+     "ma": 35,
+     "me": 90,
+     "zone": "Méso",
+     "contreditVideo": false,
+     "verdict": "Le jeu entier repose sur des cartes cachées. C'est le repère haut du méso, sans aller à 100 parce qu'il faut encore gagner le vote.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 0,
+        "argument": "On désigne quelqu'un du doigt et on vote : il n'y a aucun geste à réussir. Des mains parfaites ne sauvent pas un loup accusé par le village."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "Zéro sans discussion : le jeu se résume à parler, désigner et voter. Il n'existe aucune action qu'on puisse rater par maladresse."
+       },
+       "retenu": 0
+      },
+      "ma": {
+       "pour": {
+        "score": 40,
+        "argument": "Les votes et les prises de parole sont publics : une IA peut les recouper et dire quand la Voyante doit se révéler ou sur qui la Sorcière doit garder sa potion. Elle ne connaît pas les cartes, donc elle améliore les paris sans donner la réponse, surtout la première nuit où il n'y a aucun indice."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Le premier vote se fait presque sans indice, et ensuite l'IA raisonne sur des paroles qui peuvent toutes être mensongères. Bien utiliser la potion ou la révélation de la Voyante est un vrai plus, un peu supérieur à Among Us car tout le monde entend les mêmes débats, mais un joueur bien conseillé peut être éliminé dès la première nuit."
+       },
+       "retenu": 35
+      },
+      "me": {
+       "pour": {
+        "score": 95,
+        "argument": "Le jeu entier consiste à trouver les loups parmi des cartes face cachée : les voir, c'est avoir une Voyante qui sonde tout le village dès la première nuit. Il n'y a presque rien d'autre à maîtriser, sauf convaincre au vote, ce qui le place juste au-dessus d'Among Us."
+       },
+       "contre": {
+        "score": 90,
+        "argument": "Voir toutes les cartes vide bien le jeu de son sens, mais un villageois qui accuse juste à chaque fois devient la cible des loups dès la nuit suivante, et il n'a qu'une voix au vote. Les loups, eux, se connaissent déjà : 90 est plus honnête que 95, tout en restant le plus haut du classement."
+       },
+       "retenu": 90
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "trackmania",
+   "name": "Trackmania",
+   "video": {
+    "cite": true,
+    "zone": "Mi-acro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "trackmania",
+     "name": "",
+     "mi": 85,
+     "ma": 30,
+     "me": 5,
+     "zone": "Micro",
+     "contreditVideo": true,
+     "verdict": "La trajectoire compte, mais les fantômes la montrent déjà : le chrono se gagne à l'exécution. Le macro existe, mais trop peu pour le mi-acro de la vidéo.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 90,
+        "argument": "La course est un contre-la-montre sur une piste fixe, sans objet ni collision avec les autres, où les écarts se jouent en centièmes ou millièmes. Des drifts et des appuis parfaits à chaque virage suffisent à écraser des bons joueurs, même si la trajectoire reste à trouver."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Conduire parfaitement une mauvaise trajectoire reste lent : il faut encore trouver où couper, quand déraper et quelle vitesse garder pour le saut suivant. En Cup of the Day, les qualifications ne durent que 15 minutes, donc découvrir vite la bonne ligne compte aussi ; osu!, lui, affiche la solution."
+       },
+       "retenu": 85
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Trouver la bonne trajectoire, un raccourci, ou savoir où lancer un drift et où garder sa vitesse fait gagner de vraies secondes, surtout sur une carte découverte pendant une Coupe du jour. Mais les fantômes des meilleurs montrent déjà la route, et un joueur moyen qui la connaît reste incapable de la reproduire au centième."
+       },
+       "contre": {
+        "score": 20,
+        "argument": "Les fantômes de médaille et ceux des autres joueurs montrent déjà la trajectoire, si bien que l'IA répète souvent une information affichée. Un joueur moyen qui connaît la ligne parfaite perd quand même son temps sur chaque sortie de drift, comme dans Ghostrunner où connaître le trajet ne suffit pas."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 5,
+        "argument": "La piste est fixe, il n'y a pas d'objet aléatoire et les voitures adverses ne te touchent pas en contre-la-montre. Connaître la suite n'aide que sur une carte jamais vue, le temps de quelques essais."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "5 est juste : piste fixe, aucun tirage, et les autres voitures ne te touchent pas en contre-la-montre. Connaître un virage aveugle aide sur la carte du jour au premier passage, puis il faut gagner des centièmes sur la trajectoire."
+       },
+       "retenu": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "sekiro",
+   "name": "Sekiro",
+   "video": {
+    "cite": true,
+    "zone": "Mi-acro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "sekiro",
+     "name": "",
+     "mi": 85,
+     "ma": 25,
+     "me": 30,
+     "zone": "Micro",
+     "contreditVideo": true,
+     "verdict": "Dévier parfaitement bat presque tout. Le kanji rouge demande bien une lecture, mais les attaques d'un boss s'apprennent. Micro donc, pas mi-acro comme dans la vidéo.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 90,
+        "argument": "La déviation parfaite remplit la posture de l'ennemi et, tant qu'elle est réussie, évite que la sienne se brise. Quelqu'un qui dévie tout, contre-estoc compris, peut battre Isshin sans outil ni objet : l'exécution est presque tout le combat."
+       },
+       "contre": {
+        "score": 85,
+        "argument": "Dévier parfaitement fait tomber la plupart des boss, donc le score reste très haut. Mais un balayage se saute et une saisie s'esquive : il faut encore reconnaître l'attaque derrière le même symbole rouge et choisir la bonne réponse, ce qui sépare Sekiro d'un pur jeu de rythme."
+       },
+       "retenu": 85
+      },
+      "ma": {
+       "pour": {
+        "score": 30,
+        "argument": "Une IA dirait quand presser le boss pour empêcher sa posture de remonter, et quoi sortir : les pétards contre le Taureau enflammé, le Mikiri contre une estocade, le saut contre un balayage. C'est une vraie aide, mais Isshin se gagne quand même en déviant ses coups au bon moment."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Savoir que les pétards effraient le Taureau enflammé ou qu'il faut attaquer pour empêcher la posture de remonter aide vraiment, mais cela s'apprend en quelques morts. Face à une estocade, l'IA peut dire « Mikiri », encore faut-il appuyer dans la fraction de seconde : la barre de posture d'Isshin ne se remplit pas avec des conseils."
+       },
+       "retenu": 25
+      },
+      "me": {
+       "pour": {
+        "score": 40,
+        "argument": "Une attaque marquée du kanji rouge peut être une estocade, un balayage ou une saisie, et chacune demande une réponse différente : savoir laquelle arrive supprime l'hésitation. Il faut encore dévier au bon moment, donc l'avantage est réel mais ne bat pas le boss tout seul."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "40 mélange information cachée et temps de réaction : le kanji rouge s'affiche, puis la posture du boss montre s'il pique, balaie ou saisit. Savoir le prochain coup d'avance aide vraiment, mais le boss a une liste d'attaques fixe qu'on apprend en recommençant, et il faut toujours dévier au bon moment."
+       },
+       "retenu": 30
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "doom-eternal",
+   "name": "Doom Eternal",
+   "video": {
+    "cite": true,
+    "zone": "Mi-acro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "doom-eternal",
+     "name": "",
+     "mi": 65,
+     "ma": 45,
+     "me": 10,
+     "zone": "Mi-acro",
+     "contreditVideo": false,
+     "verdict": "Viser et bouger dominent, mais l'ordre des cibles et la gestion des ressources pèsent vraiment en difficulté élevée. La vidéo a raison, c'est du mi-acro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 70,
+        "argument": "Viser les points faibles, comme la tourelle de l'Arachnotron, et enchaîner les changements d'arme sans erreur donne des dégâts énormes en Cauchemar. Il reste à savoir quand prendre munitions, vie et armure avec la tronçonneuse, le glory kill et le lance-flammes, donc pas 90."
+       },
+       "contre": {
+        "score": 60,
+        "argument": "Un tir parfait casse vite la tourelle de l'Arachnotron, mais les munitions fondent et il faut penser à tronçonner un petit démon pour en reprendre. En Cauchemar, on meurt souvent d'avoir mal choisi sa cible ou sa position dans l'arène, ce qu'un aimbot ne corrige pas."
+       },
+       "retenu": 65
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Le combat est une gestion permanente : tronçonneuse pour les munitions, lance-flammes pour l'armure, exécutions pour la vie, et un point faible par démon, comme la grenade dans la bouche du Cacodémon. Une IA qui donne l'ordre des cibles et des armes supprime la moitié du problème ; il reste à bouger et à viser à toute vitesse."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Le jeu explique lui-même quoi faire : des fiches annoncent le point faible des démons et l'écran signale le manque de munitions ou de vie. Il reste à changer d'arme, viser la bouche du Cacodémon et sauter en même temps, donc souffler l'ordre des cibles règle bien moins de la moitié d'une arène."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 15,
+        "argument": "Savoir où apparaîtra le prochain Maraudeur ou l'Archvile évite d'être pris à revers et permet de garder ses munitions. Mais les démons sont très visibles et les vagues se rejouent, donc l'information cachée pèse peu."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "15 est trop haut : dans une arène de campagne, les démons arrivent par vagues prévues, et on les retrouve en rechargeant le point de contrôle. Savoir que le Maraudeur vient ensuite ne dispense pas de le frapper à l'instant où ses yeux brillent en vert."
+       },
+       "retenu": 10
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "8-ball-pool",
+   "name": "8 Ball Pool",
+   "video": {
+    "cite": true,
+    "zone": "Mi-acro",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "8-ball-pool",
+     "name": "",
+     "mi": 75,
+     "ma": 50,
+     "me": 5,
+     "zone": "Mi-acro",
+     "contreditVideo": false,
+     "verdict": "Rentrer les billes gagne beaucoup de parties, placer la blanche permet de finir la table. Les deux camps donnent le même macro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 80,
+        "argument": "Rater une bille donne la main à l'adversaire : un angle et une force parfaits permettent de rentrer presque tout ce qui est jouable, souvent sans rendre la table. Le placement de la blanche reste à décider, mais même un mauvais choix se rattrape par un tir en bande parfait."
+       },
+       "contre": {
+        "score": 75,
+        "argument": "La visée parfaite est la triche classique du jeu, mais une ligne affichée aide déjà à viser. Rentrer une bille en laissant la blanche collée derrière celles de l'adversaire peut casser la série : sans plan pour le tir suivant, on gagne souvent, pas à chaque fois."
+       },
+       "retenu": 75
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Toute la table est visible : une IA choisit pleins ou rayés, l'ordre des billes, l'endroit où replacer la blanche et le moment de jouer en défense. C'est ce qui sépare un joueur qui rentre une bille d'un joueur qui finit la table, mais il faut encore doser la force et l'effet, sinon le plan s'écroule."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Score juste : la table est entièrement visible, et l'ordre des billes avec le replacement de la blanche décide si l'on finit la partie. Le plan échoue toutefois dès que la force ou l'effet est mal dosé, car une blanche arrêtée vingt centimètres trop loin change tout, donc on ne peut pas aller au-delà."
+       },
+       "retenu": 50
+      },
+      "me": {
+       "pour": {
+        "score": 10,
+        "argument": "Toutes les billes sont visibles et la table n'a pas de hasard pendant le coup : seuls le résultat de la casse et le prochain choix adverse restent inconnus. Les connaître aide à peine à décider d'une défense."
+       },
+       "contre": {
+        "score": 5,
+        "argument": "10 est encore généreux : les billes, la ligne de visée et le groupe de chacun sont affichés, et après la casse aucun tirage ne modifie la table. Connaître le prochain coup adverse ne sert que lors d'une défense, et cela n'aide pas à rentrer sa propre bille."
+       },
+       "retenu": 5
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mario-kart-8",
+   "name": "Mario Kart 8 Deluxe",
+   "video": {
+    "cite": true,
+    "zone": "Mi-so",
+    "jauges": {
+     "mi": 84,
+     "ma": 19,
+     "me": 78
+    }
+   },
+   "roles": [
+    {
+     "id": "mario-kart-8",
+     "name": "",
+     "mi": 60,
+     "ma": 25,
+     "me": 45,
+     "zone": "Mi-so",
+     "contreditVideo": true,
+     "verdict": "Les objets cassent une course parfaite, mais connaître le tirage ne permet pas de le choisir. Même zone que la vidéo, avec des jauges plus basses.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 65,
+        "argument": "Des mini-turbos au niveau maximal à chaque virage mettent devant la plupart des joueurs. La jauge de la vidéo, autour de 84, est trop haute : une carapace bleue ou un éclair annule en quelques secondes une avance parfaite."
+       },
+       "contre": {
+        "score": 55,
+        "argument": "Les bons joueurs sortent déjà leurs mini-turbos à presque chaque virage : la perfection met à leur niveau et un peu devant, sans creuser un écart sûr. Une carapace bleue ou un éclair reprend ces secondes, et savoir garder une pièce ou une banane pour se protéger n'est pas un geste."
+       },
+       "retenu": 60
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Une IA choisirait la bonne combinaison kart et personnage, dirait quand garder une banane derrière soi contre une carapace rouge, et quand rester en arrière pour toucher un meilleur objet et prendre un raccourci avec un champignon. Un joueur moyen y gagne des places, mais les bons gardent leurs dérapages et la carapace bleue tombe quand même."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Garder une banane derrière soi ou choisir un bon kart sont des habitudes vite apprises, et les circuits offrent surtout des raccourcis connus qui demandent un champignon. Les bons joueurs creusent l'écart en enchaînant les mini-turbos, et une IA qui ne voit pas les objets à venir ne prévoit pas la carapace bleue."
+       },
+       "retenu": 25
+      },
+      "me": {
+       "pour": {
+        "score": 50,
+        "argument": "Savoir ce que contient la prochaine boîte et quand part la carapace bleue permet de garder une banane contre la rouge ou un super klaxon contre la bleue. C'est un vrai avantage, mais les 78 de la vidéo sont trop hauts : un bon pilote qui enchaîne les dérapages garde souvent la tête."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Connaître le tirage ne permet pas de le choisir : en tête, on reçoit surtout des pièces et des bananes, et on voit déjà arriver les carapaces rouges sur l'écran du bas. L'avantage est réel pour garder un klaxon contre la bleue, mais il ne rattrape pas un bon pilote qui enchaîne les mini-turbos."
+       },
+       "retenu": 45
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "mario-kart-world",
+   "name": "Mario Kart World",
+   "video": {
+    "cite": true,
+    "zone": null,
+    "jauges": {
+     "mi": 85,
+     "ma": 79,
+     "me": 31
+    }
+   },
+   "roles": [
+    {
+     "id": "mario-kart-world",
+     "name": "",
+     "mi": 55,
+     "ma": 40,
+     "me": 45,
+     "zone": "Centre",
+     "contreditVideo": true,
+     "verdict": "Plus de trajets possibles que dans Mario Kart 8, donc plus de macro. Mais à 24 pilotes les objets pèsent toujours autant : l'écart affiché par la vidéo ne tient pas.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 65,
+        "argument": "Le saut chargé, la glisse sur les rails et la course sur les murs ajoutent des gestes difficiles à enchaîner par rapport à Mario Kart 8. Une exécution parfaite rapporte donc beaucoup, mais les objets dans un peloton de 24 pilotes empêchent de défendre le 85 de la vidéo."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Les rails et la course sur les murs offrent plus de gestes à réussir, mais il faut connaître les raccourcis où ils servent. Avec 24 pilotes au lieu de 12, il y a deux fois plus d'adversaires pour lancer des objets : une conduite parfaite rapporte donc un peu moins sûrement que dans Mario Kart 8."
+       },
+       "retenu": 55
+      },
+      "ma": {
+       "pour": {
+        "score": 45,
+        "argument": "Avec les rails, les sauts sur les murs et les larges routes entre les circuits, il y a bien plus de trajets à comparer que dans Mario Kart 8, et à 24 joueurs le moment de lâcher ses objets compte beaucoup. J'écarte les 79 de la vidéo : connaître la meilleure route ne suffit pas, il faut enchaîner les sauts chargés pour la prendre."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Les rails et les murs multiplient les trajets, d'où un score au-dessus de Mario Kart 8. Mais la bonne route demande un saut chargé réussi, et dans un peloton de 24 l'IA donne un plan qu'une seule carapace peut défaire : c'est une aide réelle, très loin des 79 de la vidéo."
+       },
+       "retenu": 40
+      },
+      "me": {
+       "pour": {
+        "score": 50,
+        "argument": "À 24 pilotes, il y a beaucoup plus d'objets en circulation, donc connaître les tirages et les tirs à venir évite des chutes très coûteuses au milieu du peloton. Rien ne justifie un méso à 31 si Mario Kart 8 est à 78 : les boîtes à objets restent au cœur de la course."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Le 31 de la vidéo est plus proche de la réalité que 50 : prévoir un éclair ou une carapace évite une chute, mais pas le retard pris sur ceux qui maîtrisent les rails et les murs. Avec 24 pilotes, davantage d'objets volent que dans Mario Kart 8, donc le score doit être un peu plus haut, pas égal."
+       },
+       "retenu": 45
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "splitgate-2",
+   "name": "Splitgate 2",
+   "video": {
+    "cite": true,
+    "zone": "Mi-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "splitgate-2",
+     "name": "",
+     "mi": 75,
+     "ma": 30,
+     "me": 55,
+     "zone": "Mi-so",
+     "contreditVideo": false,
+     "verdict": "Le duel finit à la visée, et la surprise vient de la sortie des portails. Il faut plusieurs balles pour tuer, donc moins de méso que Counter-Strike.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 80,
+        "argument": "Les portails servent à créer des angles, mais le duel se finit toujours à la visée, sur des adversaires qui bougent vite. Un aimbot gagne presque tous les face-à-face ; il reste vulnérable à un tir dans le dos à travers un portail, d'où un score sous Counter-Strike."
+       },
+       "contre": {
+        "score": 75,
+        "argument": "Un aimbot gagne les face-à-face, mais un bon joueur ouvre un portail pour tirer de côté ou s'enfuir avant la fin du duel. Il faut plusieurs balles pour tuer, alors qu'une seule balle d'AK dans la tête suffit dans Counter-Strike : l'adversaire a le temps de réagir."
+       },
+       "retenu": 75
+      },
+      "ma": {
+       "pour": {
+        "score": 40,
+        "argument": "Où poser ses deux portails est un vrai choix à chaque combat : prendre un angle dans le dos, fuir, ou traverser la carte vers un objectif. Une IA donnerait à un joueur moyen des positions auxquelles il ne pense pas, mais il doit encore gagner le duel de visée une fois le portail franchi."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "Un portail ne se pose que sur certaines surfaces, ce qui réduit les choix, et l'adversaire peut réagir dès qu'on en sort. Un joueur moyen arrive mieux placé grâce à l'IA, puis perd encore le duel de tir contre quelqu'un qui vise mieux."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 60,
+        "argument": "Un adversaire peut ouvrir un portail et tirer dans ton dos : connaître la sortie du portail avant lui retire la principale surprise du jeu. Un joueur moyen le pré-vise alors, mais les ennemis encaissent plusieurs balles, ce qui laisse au bon viseur le temps de répondre."
+       },
+       "contre": {
+        "score": 45,
+        "argument": "Connaître la sortie d'un portail supprime une surprise, mais il faut plusieurs balles pour tuer et la cible peut repartir par un autre portail. L'écart avec Counter-Strike doit donc être net : ici le joueur surpris a souvent le temps de se retourner ou de fuir."
+       },
+       "retenu": 55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "chivalry-2",
+   "name": "Chivalry 2",
+   "video": {
+    "cite": true,
+    "zone": "Mi-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "chivalry-2",
+     "name": "",
+     "mi": 55,
+     "ma": 20,
+     "me": 40,
+     "zone": "Mi-so",
+     "contreditVideo": false,
+     "verdict": "Parades et feintes se répondent en duel, mais la mêlée à 64 noie les deux. La zone de la vidéo est bonne.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 65,
+        "argument": "Une parade ou une contre-attaque placée au bon moment annule le coup, et accélérer ou retarder sa lame se joue à la souris. Des parades parfaites font gagner la plupart des duels, mais les feintes trompent le réflexe et la mêlée à 64 joueurs finit par déborder."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "On peut garder la parade levée, au prix de l'endurance, donc le timing exact compte moins qu'il n'y paraît. La contre-attaque exige le même type de coup que l'adversaire, taille, estoc ou coup vertical : si une feinte fait choisir le mauvais, des mains parfaites n'y peuvent rien, et trois ennemis débordent n'importe qui."
+       },
+       "retenu": 55
+      },
+      "ma": {
+       "pour": {
+        "score": 25,
+        "argument": "Dans une bataille à 64, une IA dirait de rester avec le groupe, d'attaquer un adversaire déjà occupé et de pousser l'objectif au lieu de courir après les éliminations. Cela évite beaucoup de morts bêtes, mais au contact ce sont les parades, les feintes et la distance qui décident."
+       },
+       "contre": {
+        "score": 15,
+        "argument": "Dans une bataille à 64, un seul joueur bien conseillé pèse peu sur l'objectif de son équipe. Rester groupé et frapper un ennemi occupé évite des morts, mais dès qu'un bon joueur feinte ou retarde son coup, seule la parade au bon moment compte."
+       },
+       "retenu": 20
+      },
+      "me": {
+       "pour": {
+        "score": 45,
+        "argument": "Une attaque peut être une feinte annulée avant de partir : savoir si le coup est réel évite de parer dans le vide et de se faire punir. En duel c'est énorme, mais dans une mêlée à 64 on meurt aussi sous plusieurs coups qu'on voit très bien venir."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Savoir qu'un coup sera feinté évite une parade dans le vide, mais cela ne compte que face à un joueur qui feinte, en duel. Dans une bataille à 64, on meurt surtout d'une hache venue de côté pendant qu'on pare quelqu'un d'autre : savoir ne donne pas une seconde arme pour bloquer."
+       },
+       "retenu": 40
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "fc-24",
+   "name": "EA Sports FC 24",
+   "video": {
+    "cite": true,
+    "zone": "Mi-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "fc-24",
+     "name": "",
+     "mi": 50,
+     "ma": 35,
+     "me": 45,
+     "zone": "Centre",
+     "contreditVideo": true,
+     "verdict": "Aucune des trois triches ne suffit seule. La tactique et le choix du défenseur pèsent assez pour ajouter du macro au classement de la vidéo.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 60,
+        "argument": "La frappe avec timing demande un second appui dans une fenêtre très courte, et les gestes techniques comme le tacle debout se jouent aussi au timing. Tout réussir donne un vrai avantage dans la surface, sans dire où sera la passe adverse, donc loin derrière Rocket League."
+       },
+       "contre": {
+        "score": 45,
+        "argument": "Frapper dans la fenêtre parfaite aide devant le but, mais les passes sont assistées par défaut et les notes des joueurs pèsent sur chaque geste. Un joueur moyen qui réussit tout laisse encore un trou dans sa défense en sortant le mauvais défenseur : il gagne des occasions, pas la plupart des matchs."
+       },
+       "retenu": 50
+      },
+      "ma": {
+       "pour": {
+        "score": 45,
+        "argument": "On voit presque tout le terrain, donc une IA peut souffler à chaque instant la passe libre, le bon côté à attaquer et le joueur à sélectionner en défense, en plus de la tactique et de la composition. Un joueur moyen aurait de bien meilleures occasions, mais il doit encore doser la passe, défendre à la main et finir."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "La passe libre dure un instant : le temps de suivre le conseil, le défenseur a déjà fermé la ligne, et la passe reste à orienter et à doser. L'IA améliore la tactique et la sélection du défenseur, mais face à un bon dribbleur il faut encore défendre à la main, ce qui rapproche le jeu de Rocket League plutôt que du billard."
+       },
+       "retenu": 35
+      },
+      "me": {
+       "pour": {
+        "score": 55,
+        "argument": "Sur un penalty, connaître le côté choisi rend l'arrêt bien plus facile, et en jeu savoir si l'attaquant va passer, tirer ou crocheter permet de couper la bonne ligne. Presque toutes les positions sont visibles, mais les intentions décident une grande partie des un contre un."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Le penalty est un cas rare qui gonfle le score : dans le jeu courant, le ballon et presque tous les joueurs sont visibles. Connaître la passe à venir aide à l'intercepter, mais il faut encore choisir le bon défenseur et le déplacer à temps, ce qu'un joueur moyen rate face à un bon."
+       },
+       "retenu": 45
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "hearthstone",
+   "name": "Hearthstone (construit)",
+   "video": {
+    "cite": true,
+    "zone": "Ma-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "hearthstone",
+     "name": "",
+     "mi": 0,
+     "ma": 70,
+     "me": 65,
+     "zone": "Ma-so",
+     "contreditVideo": false,
+     "verdict": "Bien jouer ses cartes passe juste devant le fait de connaître celles de l'adversaire. Aucun geste à réussir.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 0,
+        "argument": "Glisser une carte sur le plateau réussit à chaque fois, et la corde laisse largement le temps de jouer un tour normal. Aucun geste parfait ne change l'issue d'une partie."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "Zéro se défend : poser une carte ou choisir une cible ne se rate pas si on fait attention. Seuls quelques tours à très longs combos courent contre la corde, un cas trop rare en construit pour rapporter des points."
+       },
+       "retenu": 0
+      },
+      "ma": {
+       "pour": {
+        "score": 75,
+        "argument": "Aucune adresse n'est demandée : l'IA choisit le deck, les cartes à garder au départ, l'ordre exact des cartes et repère les coups gagnants que le joueur moyen rate. Il gagnerait la plupart de ses parties face à de bons joueurs, sans aller à 80 car la pioche et la main adverse font encore perdre des parties bien jouées."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "Jouer une carte ne demande aucune adresse, donc l'IA fait gagner la plupart des parties. Mais les listes de decks se copient déjà en ligne, et une mauvaise pioche ou un deck qui contre le sien fait perdre une partie sans erreur, même aux meilleurs joueurs : 75 oublie cette limite."
+       },
+       "retenu": 70
+      },
+      "me": {
+       "pour": {
+        "score": 70,
+        "argument": "Voir la main adverse dit exactement s'il faut craindre un sort de zone, et connaître ses propres pioches permet de préparer le tour suivant sans pari. Le joueur moyen peut encore gaspiller son mana et un mauvais matchup reste mauvais, donc c'est moins absolu qu'au Loup-garou."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "Voir la main adverse et ses propres pioches évite de poser toutes ses créatures avant un sort de zone, et fait gagner la plupart des parties équilibrées. Mais les decks construits se reconnaissent souvent après quelques cartes, donc un bon joueur devine déjà une partie de ce que la triche montre."
+       },
+       "retenu": 65
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "pokemon-competitif",
+   "name": "Pokémon compétitif (VGC)",
+   "video": {
+    "cite": true,
+    "zone": "Ma-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "pokemon-competitif",
+     "name": "",
+     "mi": 0,
+     "ma": 70,
+     "me": 80,
+     "zone": "Ma-so",
+     "contreditVideo": false,
+     "verdict": "Les choix simultanés font du duel une partie de lecture. Le méso passe devant, même avec les listes ouvertes des tournois.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 0,
+        "argument": "On choisit des attaques et des cibles dans un menu, puis le jeu calcule l'ordre selon la vitesse des Pokémon et non celle du joueur. La triche micro ne donne rien."
+       },
+       "contre": {
+        "score": 0,
+        "argument": "Zéro est juste : tout passe par un menu, et l'ordre d'action dépend de la priorité de l'attaque, de la vitesse des Pokémon et d'effets comme Distorsion. Cliquer plus vite ne fait jamais attaquer en premier."
+       },
+       "retenu": 0
+      },
+      "ma": {
+       "pour": {
+        "score": 75,
+        "argument": "Les attaques se choisissent dans un menu, et une IA qui calcule dégâts, vitesses et changements pour quatre Pokémon en même temps trouve des tours qu'un joueur moyen ne voit pas, en plus de lui construire son équipe. Restent les Abris à deviner, les objets adverses et les coups critiques, donc il perd encore des matchs."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "Les calculs de dégâts et la construction d'équipe sont un énorme cadeau, et il suffit de choisir dans un menu. Mais les deux joueurs valident leur tour en même temps : quand l'adversaire peut faire Abri, attaquer ou changer, il n'existe souvent aucun choix sûr, donc la meilleure décision visible perd encore des matchs."
+       },
+       "retenu": 70
+      },
+      "me": {
+       "pour": {
+        "score": 85,
+        "argument": "Les deux joueurs choisissent leurs actions en même temps : connaître celles de l'autre dit quand utiliser Abri, qui cibler à deux et quand changer. En match classé en ligne, ajoute les objets adverses cachés et les coups critiques connus d'avance, et le duel de lecture du VGC disparaît."
+       },
+       "contre": {
+        "score": 75,
+        "argument": "Il faut retirer les objets cachés du calcul : en tournoi officiel, les listes ouvertes montrent déjà espèces, attaques, talents et objets. Restent les choix simultanés, comme Abri ou un changement, et les coups critiques : c'est énorme, mais une équipe mal construite reste mal armée contre celle d'en face."
+       },
+       "retenu": 80
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "teamfight-tactics",
+   "name": "Teamfight Tactics",
+   "video": {
+    "cite": true,
+    "zone": "Ma-so",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "teamfight-tactics",
+     "name": "",
+     "mi": 10,
+     "ma": 75,
+     "me": 60,
+     "zone": "Ma-so",
+     "contreditVideo": false,
+     "verdict": "Économie, objets et placement décident sur la durée, et le hasard des boutiques garde un vrai poids.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 10,
+        "argument": "Quand on relance beaucoup la boutique en fin de phase, cliquer vite sans rater une pièce et replacer ses unités à la dernière seconde compte un peu. Les combats sont automatiques, donc cela ne transforme pas une mauvaise composition en victoire."
+       },
+       "contre": {
+        "score": 10,
+        "argument": "Le petit avantage existe : lors d'une grosse relance au niveau 8, des clics parfaits permettent de voir plus de boutiques avant la fin du chrono. Il ne dit pas quelle unité acheter et les combats se jouent seuls, donc 10 est un maximum."
+       },
+       "retenu": 10
+      },
+      "ma": {
+       "pour": {
+        "score": 80,
+        "argument": "L'IA dit quand monter de niveau, quand relancer, quels objets assembler et comment placer ses unités, et les plateaux adverses sont consultables : tout le savoir du jeu est là. Le combat se joue tout seul et l'adresse demandée est faible, donc sur une série de parties le joueur moyen finirait presque toujours en haut du classement, même avec une mauvaise boutique de temps en temps."
+       },
+       "contre": {
+        "score": 70,
+        "argument": "Économie, objets et placement sont presque tout le jeu, donc l'IA mène le plus souvent dans les quatre premiers. Mais la boutique, les augmentations proposées et l'ordre des adversaires restent aléatoires, et sept rivaux peuvent viser les mêmes unités : le jeu garde un suspense que 2048 n'a plus, 80 est donc trop haut."
+       },
+       "retenu": 75
+      },
+      "me": {
+       "pour": {
+        "score": 65,
+        "argument": "Connaître ses prochaines boutiques dit s'il faut relancer maintenant ou garder son or pour les intérêts, et connaître le prochain adversaire permet de se placer contre lui. Le hasard des boutiques est la première contrainte du jeu, mais il faut encore bâtir une bonne composition."
+       },
+       "contre": {
+        "score": 55,
+        "argument": "Les plateaux adverses se consultent à tout moment, donc on sait déjà qui prend les mêmes champions. Connaître ses prochaines boutiques aide beaucoup à décider quand relancer, mais un joueur moyen peut encore gâcher son or, ses objets et son placement."
+       },
+       "retenu": 60
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "counter-strike",
+   "name": "Counter-Strike 2",
+   "video": {
+    "cite": true,
+    "zone": null,
+    "jauges": {
+     "mi": 93,
+     "ma": 16,
+     "me": 44
+    }
+   },
+   "roles": [
+    {
+     "id": "counter-strike",
+     "name": "",
+     "mi": 90,
+     "ma": 30,
+     "me": 70,
+     "zone": "Mi-so",
+     "contreditVideo": true,
+     "verdict": "Les deux camps jugent le méso de la vidéo trop bas : une balle suffit, donc savoir où est l'ennemi change énormément de duels. La visée reste devant.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 90,
+        "argument": "Une balle d'AK-47 dans la tête tue même avec un casque : une visée et un recul parfaits gagnent presque tous les duels, même après un mauvais achat ou une mauvaise position. C'est la triche emblématique du jeu ; seuls les fumigènes, les flashs et les prises de site laissent un peu de marge."
+       },
+       "contre": {
+        "score": 90,
+        "argument": "Impossible de descendre honnêtement : une balle d'AK-47 dans la tête tue malgré le casque, et un joueur moyen qui ne rate jamais domine de bons joueurs. Les fumigènes, les flashs et les tirs échangés à deux contre un justifient seulement de ne pas mettre 100."
+       },
+       "retenu": 90
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Une IA gérerait l'argent (acheter, économiser, garder l'AWP), dirait quand faire tourner la défense vers l'autre site et quelle fumigène lancer avant d'entrer. C'est plus que les 16 de la vidéo, car un joueur moyen perd beaucoup de manches par mauvais choix ; mais face à un bon joueur il perd toujours le duel."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Acheter ou économiser se décide surtout en équipe, et le bon moment pour changer de site dépend d'ennemis que l'IA ne voit pas. Elle corrige de vraies erreurs, donc mieux que les 16 de la vidéo, mais un joueur moyen bien placé perd encore son duel ; 35 serait aussi incohérent avec un duelliste de Valorant à 30."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 75,
+        "argument": "Voir à travers les murs suffit déjà à être un tricheur redouté : on pré-vise l'angle, on tire à travers une caisse, on sait quel site sera attaqué. Les 44 de la vidéo sont trop bas, car une balle d'AK-47 dans la tête tue et la surprise décide donc beaucoup de duels."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "Je concède que 44 est trop bas : voir à travers les murs fait gagner beaucoup de duels, puisqu'une balle d'AK-47 dans la tête tue. Mais 75 oublie que la triche ne vise pas : face à de bons joueurs, il faut encore placer ce tir et contrôler le recul, et un duel déjà engagé redevient de la visée."
+       },
+       "retenu": 70
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "rocket-league",
+   "name": "Rocket League",
+   "video": {
+    "cite": true,
+    "zone": "Centre",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "rocket-league",
+     "name": "",
+     "mi": 85,
+     "ma": 30,
+     "me": 20,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "Tout est visible et la touche de balle décide. Les rotations comptent un peu, le bluff encore moins : la vidéo a raison, c'est presque tout micro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 90,
+        "argument": "Aucune voiture n'a de statistiques supérieures et tout le monde voit le ballon : la différence vient de la capacité à le toucher exactement où il faut. Un joueur qui réussit chaque aérien, dribble et reset en l'air marque de presque partout, même avec des rotations moyennes."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Un joueur aux touches parfaites marque énormément, mais il doit encore choisir quand sauter. S'il monte sur le même ballon que son coéquipier ou part sans boost, le but est vide derrière lui : la rotation compte plus ici que le choix de la note dans osu!."
+       },
+       "retenu": 85
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Le terrain est presque entièrement lisible : une IA dirait quand aller au ballon, quand rester en dernier défenseur et quand prendre les gros boosts des coins. En 3 contre 3, une mauvaise rotation donne un but vide, donc l'aide est réelle ; mais elle ne donne ni les contacts en l'air ni la précision des tirs."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Savoir quand rester en dernier défenseur évite des buts vides, mais les rotations sont une consigne simple que beaucoup de joueurs connaissent déjà. Face à de bons joueurs, il faut toucher un ballon qui rebondit haut sur le mur : si le contact est raté, la bonne décision ne rapporte rien."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 25,
+        "argument": "La balle, les voitures et leur position sont visibles, mais la quantité de boost adverse est cachée et un joueur peut faire semblant d'aller au ballon. Le savoir aide à choisir quand défier, sans apprendre à frapper une balle aérienne."
+       },
+       "contre": {
+        "score": 15,
+        "argument": "Balle et voitures sont sur le terrain sans aucun brouillard ; la jauge de boost adverse et l'intention de défier sont presque les seuls secrets. Savoir que l'autre feinte ne sert à rien si on rate la balle aérienne qui suit : l'avantage reste petit."
+       },
+       "retenu": 20
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "apex-legends",
+   "name": "Apex Legends",
+   "video": {
+    "cite": true,
+    "zone": "Centre",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "apex-legends",
+     "name": "",
+     "mi": 70,
+     "ma": 45,
+     "me": 55,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Les trois axes comptent, mais pas à égalité : gagner un combat passe d'abord par la visée, puis par les positions adverses et le placement.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 75,
+        "argument": "Les cibles ont beaucoup de vie avec le bouclier, donc garder toutes ses balles sur quelqu'un qui glisse et saute compte énormément. Un aimbot sans recul gagne la plupart des combats, mais une troisième équipe ou une mauvaise zone peut encore l'éliminer, d'où moins que Counter-Strike."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "Gagner un duel ne suffit pas : vider un bouclier et une barre de vie prend du temps, et une autre équipe arrive souvent pendant qu'on se soigne. Avec une vingtaine d'équipes et un anneau qui se referme, un tireur parfait mal placé tombe bien plus souvent que dans Counter-Strike."
+       },
+       "retenu": 70
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Une IA choisirait où atterrir, quand se diriger vers la prochaine zone, quel combat éviter parce qu'une troisième équipe arrive, et quand se replier pour relever un allié. Bien placé, un joueur moyen finirait bien plus souvent dans les derniers, mais gagner la partie demande encore de vider des chargeurs sur des cibles très mobiles."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Bien se placer par rapport à l'anneau et fuir avant l'arrivée d'une troisième équipe fait finir plus haut, davantage que dans Counter-Strike. Mais l'IA ne voit pas les escouades cachées, et les derniers cercles obligent à se battre contre des joueurs qui tiennent leur visée sur une cible en glissade."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 60,
+        "argument": "Connaître la prochaine zone, le contenu des caisses et la position des équipes permet de choisir ses combats et d'arriver quand deux escouades sont déjà affaiblies. Les boucliers allongent les duels, donc un bon tireur se retourne plus souvent que dans Counter-Strike."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "La zone suivante s'affiche déjà sur la carte une fois révélée : la triche ne gagne que l'avance sur les suivantes. Connaître la place des équipes aide à choisir ses combats, mais il faut encore vider bouclier et vie sur une cible mobile, à trois contre trois."
+       },
+       "retenu": 55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "league-of-legends",
+   "name": "League of Legends",
+   "video": {
+    "cite": true,
+    "zone": "Centre",
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "league-of-legends-top",
+     "name": "Top",
+     "mi": 50,
+     "ma": 45,
+     "me": 40,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Le rôle le plus équilibré : duel isolé, gestion de vague et peur du gank se tiennent à dix points près.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 55,
+        "argument": "La voie est un long duel isolé : annuler les animations de Riven ou toucher avec le bord de la hache de Darius décide des échanges. Des last hits et des combos parfaits font gagner la voie, mais un mauvais matchup ou un gank reste un vrai problème."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Des échanges parfaits avec Riven donnent de l'avance, mais un Malphite qui empile de l'armure ou un gank sur cette longue voie l'efface. Sans savoir quand geler la vague ou utiliser la Téléportation, on gagne sa voie sans forcément gagner la partie."
+       },
+       "retenu": 50
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Sur une voie longue et isolée, figer la vague près de sa tour prive l'adversaire d'or, et choisir entre pousser seul en bas ou se téléporter au dragon peut décider la partie. Une IA donne ces choix à chaque vague, mais en duel de voie contre une bonne Riven ou une bonne Fiora il faut encore réussir ses échanges."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Figer la vague suppose de bien doser ses coups sur les sbires pendant qu'un adversaire frappe, donc le conseil n'est pas gratuit. Contre une bonne Fiora, un joueur moyen qui rate ses échanges perd sa voie, et sa Téléportation au dragon arrive avec un personnage en retard."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 45,
+        "argument": "Voir le jungler adverse sur une voie aussi longue dit quand pousser la vague sans risquer le gank, qui est la mort classique du top. Mais une fois en un contre un, l'adversaire est visible et un matchup comme Darius au corps à corps ne se gagne pas par l'information seule."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Voir venir le jungler évite des morts, mais le top est la voie la plus isolée et passe une grande partie de sa phase de voie en un contre un visible. Une fois Darius à cinq stacks de saignement, aucune information cachée ne sauve l'échange : 35 le place entre l'ADC et le mid."
+       },
+       "retenu": 40
+      }
+     }
+    },
+    {
+     "id": "league-of-legends-jungle",
+     "name": "Jungle",
+     "mi": 35,
+     "ma": 60,
+     "me": 65,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Tout part du trajet : le sien, à décider, et celui de l'adversaire, à deviner. La main passe loin derrière.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 35,
+        "argument": "Bien reculer entre les attaques accélère le nettoyage des camps, et un Châtiment parfait assure dragons et Baron face au jungler adverse. C'est le rôle où la main compte le moins avec le support, car elle ne dit ni où aller ni quand ganker."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Le score est juste : un Châtiment parfait vole un Baron et un nettoyage propre fait gagner des secondes. Mais un jungler parfait qui passe en haut pendant que le dragon se joue en bas reste inutile, car le rôle se gagne d'abord par le trajet."
+       },
+       "retenu": 35
+      },
+      "ma": {
+       "pour": {
+        "score": 65,
+        "argument": "C'est le rôle qui décide le plus : ordre des camps, voie à aider, dragon ou Baron, contre-jungle quand l'ennemi se montre de l'autre côté de la carte. Les camps ne se défendent presque pas, donc un joueur moyen suit bien les consignes de l'IA et devance de bons junglers, malgré des ganks et des Châtiments parfois ratés."
+       },
+       "contre": {
+        "score": 55,
+        "argument": "C'est bien le rôle de League où décider pèse le plus : ordre des camps, voie à aider, dragon ou Baron. Mais le jungler adverse est souvent caché dans le brouillard, un gank dépend de l'allié sur la voie, et face à de bons joueurs un Châtiment raté offre l'objectif ; 55 suffit, 65 le mettrait au niveau d'un jeu de cartes."
+       },
+       "retenu": 60
+      },
+      "me": {
+       "pour": {
+        "score": 70,
+        "argument": "Le brouillard de guerre cache le jungler adverse : connaître son trajet permet de voler ses camps, de contrer ses ganks et de prendre le dragon quand il est à l'opposé. C'est le rôle de LoL qui profite le plus de la triche, car presque toutes ses décisions partent de cette inconnue."
+       },
+       "contre": {
+        "score": 60,
+        "argument": "C'est bien le rôle de LoL le plus concerné, car le trajet du jungler adverse se passe dans le brouillard. Mais un bon jungler déduit déjà ce trajet du côté de départ et des camps tués, et un joueur moyen doit encore nettoyer vite et réussir ses ganks : l'information ouvre l'occasion, elle ne la conclut pas."
+       },
+       "retenu": 65
+      }
+     }
+    },
+    {
+     "id": "league-of-legends-mid",
+     "name": "Mid",
+     "mi": 55,
+     "ma": 45,
+     "me": 50,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Les compétences à viser gardent un léger avantage, mais le mid doit sans cesse deviner et choisir où se déplacer.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 60,
+        "argument": "Beaucoup de champions dépendent de compétences à viser : le Charme d'Ahri ou le combo de Zed décide d'un kill à lui seul. Toucher et esquiver parfaitement gagne souvent la voie, sans apprendre quand partir aider les côtés."
+       },
+       "contre": {
+        "score": 55,
+        "argument": "Toucher chaque Charme d'Ahri donne des kills, mais Annie ou Twisted Fate ont des contrôles ciblés qui ne se ratent pas. Entre bons joueurs, celui qui pousse sa vague puis descend aider le bas pèse autant que celui qui gagne son duel, d'où un petit écart avec le top."
+       },
+       "retenu": 55
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Le mid est au centre de la carte : chaque vague poussée ouvre un choix entre aider en haut, en bas, dans la rivière, ou rentrer acheter. Une IA prendrait toujours le bon, ce qui pèse plus que chez l'ADC, mais il faut d'abord tenir la voie face à des mages et assassins qui punissent une seule esquive ratée."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Le choix d'aider en haut ou en bas ne s'ouvre qu'après avoir poussé sa vague, donc après avoir tenu contre l'adversaire. Un joueur moyen qui prend le combo de Syndra ou de Zed n'a plus de déplacement à décider, et l'IA ne sait pas où attend le jungler ennemi."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 55,
+        "argument": "Le mid peut être attaqué des deux côtés et doit deviner si son vis-à-vis disparu descend au bot ou rentre à la base. Connaître aussi le moment où part le charme d'Ahri aide à l'éviter, mais il faut encore bien farmer et gagner ses échanges."
+       },
+       "contre": {
+        "score": 45,
+        "argument": "Savoir où part le mid adverse et d'où vient le gank protège bien, mais sa voie est courte et la tour est proche, donc la fuite est déjà plus facile qu'au top. Connaître le départ du charme d'Ahri ne remplace ni les sbires achevés ni les dégâts placés : l'avantage reste dans les 30 à 50."
+       },
+       "retenu": 50
+      }
+     }
+    },
+    {
+     "id": "league-of-legends-adc",
+     "name": "ADC",
+     "mi": 75,
+     "ma": 30,
+     "me": 35,
+     "zone": "Micro",
+     "contreditVideo": false,
+     "verdict": "Placer chaque attaque en reculant décide presque tout. C'est le poste le plus micro de League of Legends.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 75,
+        "argument": "C'est le rôle le plus mécanique : il faut attaquer puis bouger entre chaque tir, sans perdre un seul dégât ni entrer à portée. Un script de déplacement parfait sur Vayne ou Kai'Sa, avec chaque sbire achevé, transforme les combats d'équipe malgré sa fragilité."
+       },
+       "contre": {
+        "score": 70,
+        "argument": "C'est bien le rôle le plus mécanique de LoL, car chaque attaque perdue en reculant coûte des dégâts. Mais un tireur parfait trop avancé meurt sur un contrôle ciblé comme l'ultime de Malzahar, et il a besoin de deux ou trois objets avant de porter un combat."
+       },
+       "retenu": 75
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Une IA dirait quelle vague prendre après la phase de voie, quel objet acheter et quelle cible taper sans danger en combat. C'est pourtant le rôle où ça compte le moins : la consigne est souvent de frapper le plus proche en sécurité, et tout dépend des derniers coups et des déplacements entre deux attaques."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "En combat d'équipe, la consigne est presque toujours la même : frapper le plus proche sans se faire attraper. L'IA aide pour les vagues et les achats, mais les dégâts viennent des attaques placées entre deux pas, et c'est justement ce qu'un joueur moyen rate."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 35,
+        "argument": "Savoir d'où arrive l'assassin sauve des vies, car un ADC meurt en un seul enchaînement de Zed. Mais en combat de groupe tout le monde est visible, et son travail reste de placer ses attaques en reculant : c'est le méso le plus bas de LoL."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "35 est presque juste : savoir que Zed arrive permet de reculer, mais l'ADC dépend d'un support pour survivre si Zed l'atteint. En combat groupé, les cibles sont à l'écran et tout repose sur les attaques placées entre deux pas, d'où le plus bas score méso de LoL."
+       },
+       "retenu": 35
+      }
+     }
+    },
+    {
+     "id": "league-of-legends-support",
+     "name": "Support",
+     "mi": 40,
+     "ma": 55,
+     "me": 55,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Vision et choix du bon moment à égalité, devant la main. Il dépend plus de ses alliés que le jungler, donc un peu moins haut.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 45,
+        "argument": "Un grappin de Thresh ou de Blitzcrank qui touche à chaque fois donne un kill sur la voie du bas, et une lanterne bien lancée sauve un allié. Mais le rôle n'a presque pas de sbires à achever et une grande partie de sa valeur vient des balises, donc bien moins que l'ADC."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "Thresh et Blitzcrank ne représentent qu'une partie du rôle : le bouclier de Lulu, le soin de Soraka ou l'accroche de Yuumi se lancent sur un allié sans viser. Les balises et le choix du moment pèsent plus que la main, donc le support ne mérite pas plus que la jungle."
+       },
+       "retenu": 40
+      },
+      "ma": {
+       "pour": {
+        "score": 60,
+        "argument": "Avec peu d'or et presque pas de sbires à tuer, le support vaut surtout par ses choix : où poser les balises avant un dragon, quand quitter le bas pour aider au mid, qui protéger en combat. Un joueur moyen exécute facilement ces consignes, un peu moins pour un crochet de Thresh ; il n'a juste pas le contrôle de tempo du jungler."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Poser ses balises avant le dragon et quitter la voie au bon moment sont de vrais gains, avec peu de sbires à gérer. Mais le support a peu d'or et peu de dégâts : ses bons choix ne gagnent que si les alliés en profitent, et un crochet de Thresh ou un ultime de Leona raté gâche la consigne."
+       },
+       "retenu": 55
+      },
+      "me": {
+       "pour": {
+        "score": 60,
+        "argument": "Le support achète et pose l'essentiel des balises : avec la triche, il voit tout sans dépenser une balise et sait quand partir aider le mid. Connaître l'esquive de la cible fait aussi toucher le grappin de Blitzcrank, qui peut décider une voie."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "La triche rend la vision gratuite au support, mais elle ne la donne pas à ses quatre alliés, alors que ses balises le font. Une bonne partie des siennes vient d'ailleurs gratuitement de son objet de départ : l'économie est faible, et le vrai gain se limite aux grappins et aux déplacements vers le mid."
+       },
+       "retenu": 55
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "overwatch",
+   "name": "Overwatch",
+   "video": {
+    "cite": true,
+    "zone": null,
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "overwatch-tank",
+     "name": "Tank",
+     "mi": 45,
+     "ma": 50,
+     "me": 35,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Prendre et rendre de l'espace compte plus que viser. C'est le rôle d'Overwatch où la bonne décision vaut le plus.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 50,
+        "argument": "Le crochet de Chopper, la charge de Reinhardt et la Matrice défensive de D.Va demandent un vrai timing. Mais Reinhardt ou Winston touchent sans viser finement : la place prise sur la carte compte trop pour aller au niveau du DPS."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Un marteau de Reinhardt frappe large et le canon Tesla de Winston touche sans viser : l'exécution parfaite y rapporte peu. Même le crochet parfait de Chopper ne sauve pas un tank avancé seul, car toute l'équipe adverse tire sur lui et ses soigneurs ne le voient plus."
+       },
+       "retenu": 45
+      },
+      "ma": {
+       "pour": {
+        "score": 55,
+        "argument": "La position du tank fixe celle de toute l'équipe : quel couloir tenir, quand avancer, quand reculer derrière un mur avant de ne plus avoir de défense. Avec Reinhardt ou Winston la visée compte peu, donc une IA qui dit quand lever le bouclier et quand plonger fait gagner beaucoup de combats, plus que chez un DPS."
+       },
+       "contre": {
+        "score": 45,
+        "argument": "La position du tank guide toute l'équipe, donc c'est le rôle d'Overwatch où la consigne vaut le plus. Mais Reinhardt doit réagir à la charge adverse et Winston doit gérer son saut et sa bulle sous le feu : contre un bon tank et des soigneurs qui ne suivent pas, savoir quand avancer ne gagne pas la plupart des parties."
+       },
+       "retenu": 50
+      },
+      "me": {
+       "pour": {
+        "score": 40,
+        "argument": "Le duel de Reinhardt repose sur une lecture : savoir quand l'autre baisse son bouclier donne le Choc sismique, et savoir quand il lance le sien permet de le bloquer. Mais le tank avance au milieu de tous, donc la plupart des menaces sont déjà visibles."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "Le duel de Chocs sismiques ne concerne que Reinhardt contre Reinhardt : la plupart du temps, le tank a devant lui des ennemis visibles qui tirent sur lui. Savoir quand un ultime part aide à garder sa défense, mais ne remplace pas la gestion de l'espace et des soins reçus."
+       },
+       "retenu": 35
+      }
+     }
+    },
+    {
+     "id": "overwatch-dps",
+     "name": "DPS",
+     "mi": 80,
+     "ma": 30,
+     "me": 50,
+     "zone": "Mi-so",
+     "contreditVideo": false,
+     "verdict": "C'est le rôle que l'aimbot casse le plus. Connaître les angles aide, mais il faut toujours toucher.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 85,
+        "argument": "Fatale tue en une balle chargée dans la tête la plupart des héros qui ne sont pas des tanks, et Tracer vit de son suivi de cible. Une visée parfaite sur ces héros fait gagner la plupart des combats : c'est le rôle où l'aimbot casse le plus le jeu."
+       },
+       "contre": {
+        "score": 80,
+        "argument": "Fatale est le cas extrême : à côté, la tourelle de Torbjörn ou le faisceau de Symmetra demandent peu de visée. Un aimbot reste écrasant, mais les soins, la bulle de Zarya ou la Matrice de D.Va effacent ses tirs, ce qui n'existe pas dans Counter-Strike."
+       },
+       "retenu": 80
+      },
+      "ma": {
+       "pour": {
+        "score": 35,
+        "argument": "Une IA choisirait le bon héros face à l'équipe adverse, l'angle de côté à prendre, la cible isolée et le moment de lâcher l'ultime. Mais avec Tracer, Cassidy ou Fatale le bon angle ne sert à rien si les tirs ne touchent pas, d'où un score sous le tank et le soutien."
+       },
+       "contre": {
+        "score": 30,
+        "argument": "L'IA indique l'angle de côté et la cible isolée, mais Tracer doit encore vider son chargeur sur elle et Fatale toucher la tête. Changer de héros face à l'équipe adverse aide peu si le joueur moyen maîtrise mal celui qu'on lui conseille, donc c'est le plus bas des trois rôles."
+       },
+       "retenu": 30
+      },
+      "me": {
+       "pour": {
+        "score": 55,
+        "argument": "Une Fatale qui sait à quel angle la tête va apparaître peut placer son viseur d'avance, et une Tracer qui connaît les capacités déjà utilisées choisit sa cible sans risque. C'est le rôle d'Overwatch qui profite le plus des positions cachées, mais il faut encore toucher."
+       },
+       "contre": {
+        "score": 45,
+        "argument": "Prévoir l'angle d'où sort une tête aide Fatale, mais un soigneur peut annuler les dégâts d'une Tracer qui a pourtant bien choisi sa cible. Et les murs cachent moins qu'à Counter-Strike : on réapparaît, l'objectif attire tout le monde au même endroit, et il faut toujours toucher."
+       },
+       "retenu": 50
+      }
+     }
+    },
+    {
+     "id": "overwatch-soutien",
+     "name": "Soutien",
+     "mi": 55,
+     "ma": 45,
+     "me": 45,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Les héros du rôle vont d'Ana, qui doit viser, à Mercy, dont le rayon s'accroche seul. La moyenne est équilibrée, avec un léger avantage au micro.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 60,
+        "argument": "Ana doit toucher ses alliés pour les soigner, et sa Fléchette hypodermique arrête un ultime ; Baptiste et Zenyatta ont aussi de gros dégâts à la visée. Mercy, dont le rayon s'accroche tout seul, montre que tout le rôle n'est pas mécanique."
+       },
+       "contre": {
+        "score": 50,
+        "argument": "Ana dépend de sa visée, mais Mercy s'accroche à sa cible, Lúcio soigne autour de lui et l'orbe de Moira agit sans tir précis. Une main parfaite ne dit pas quand garder la Fléchette hypodermique pour un ultime ni où se cacher d'un Genji : vrai avantage, pas une victoire assurée."
+       },
+       "retenu": 55
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Le soutien arbitre sans arrêt : soigner ou tirer, qui sauver d'abord, garder le champ d'immortalité de Baptiste ou la grenade d'Ana pour quelle menace. Avec Mercy ou Lúcio, peu dépendants de la visée, ces choix font l'essentiel de l'impact, mais il faut encore survivre à une Tracer qui plonge."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Choisir qui sauver est important, mais le champ d'immortalité de Baptiste doit partir dans l'instant et la grenade d'Ana doit toucher : l'ordre arrive souvent trop tard pour un joueur moyen. Mercy et Lúcio s'exécutent plus facilement, mais une grande part de leur effet dépend de coéquipiers qui touchent leurs tirs."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 45,
+        "argument": "Le soutien est la cible des attaques de flanc : voir venir Tracer ou Genji et connaître l'instant d'un ultime permet de garder la fléchette hypodermique d'Ana ou la Transcendance de Zenyatta. Il faut encore soigner et viser, donc cela ne gagne pas seul."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Voir arriver Tracer et l'ultime adverse aide à garder la fléchette d'Ana, mais les joueurs comptent déjà les ultimes et une fléchette ratée ne sert à rien. Le soutien passe le plus clair du combat à soigner des alliés parfaitement visibles, donc un peu moins que le DPS."
+       },
+       "retenu": 45
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": "valorant",
+   "name": "Valorant",
+   "video": {
+    "cite": false,
+    "zone": null,
+    "jauges": null
+   },
+   "roles": [
+    {
+     "id": "valorant-duelliste",
+     "name": "Duelliste",
+     "mi": 90,
+     "ma": 25,
+     "me": 65,
+     "zone": "Mi-so",
+     "contreditVideo": false,
+     "verdict": "Entrer en premier, c'est d'abord gagner le duel. Le rôle de Valorant où la consigne d'une IA aide le moins.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 90,
+        "argument": "Le duelliste entre en premier et doit gagner son duel : Jett avec son dash et ses couteaux précis même en l'air en est l'exemple parfait. Un Vandal qui touche toujours la tête tue en une balle à toute distance, et c'est ce rôle qui prend le plus de duels."
+       },
+       "contre": {
+        "score": 90,
+        "argument": "Le score tient : une balle de Vandal dans la tête tue à toute distance, et celui qui entre en premier transforme chaque tir parfait en ouverture du site. Il ne dépasse pas Counter-Strike, car un flash ou une fumée adverse peut encore le bloquer à l'entrée."
+       },
+       "retenu": 90
+      },
+      "ma": {
+       "pour": {
+        "score": 30,
+        "argument": "Une IA dirait quand entrer sur le site avec le dash de Jett, derrière quelle fumée passer et quand acheter ou économiser. C'est le rôle de Valorant où elle aide le moins, car il doit ouvrir l'espace en gagnant le premier duel."
+       },
+       "contre": {
+        "score": 25,
+        "argument": "Savoir quand entrer avec le dash de Jett et derrière quelle fumée évite quelques morts, mais le défenseur attend avec son viseur déjà placé. C'est le rôle de Valorant où le conseil rapporte le moins, au niveau de Counter-Strike, car il se conclut tout de suite par un duel."
+       },
+       "retenu": 25
+      },
+      "me": {
+       "pour": {
+        "score": 70,
+        "argument": "Le duelliste entre le premier sur le site sans savoir quel angle est tenu : avec la triche, Jett utilise sa ruée vers le côté vide et pré-vise le défenseur. Une balle de Vandal dans la tête tue, donc cette avance vaut presque autant que dans Counter-Strike."
+       },
+       "contre": {
+        "score": 60,
+        "argument": "Connaître l'angle tenu aide Jett à entrer, mais elle doit quand même gagner le duel, souvent face à un second défenseur qui venge le premier. Et l'équipe a déjà des drones et des flèches pour repérer l'angle avant elle : un peu sous Counter-Strike, où l'on n'a pas ces outils."
+       },
+       "retenu": 65
+      }
+     }
+    },
+    {
+     "id": "valorant-initiateur",
+     "name": "Initiateur",
+     "mi": 75,
+     "ma": 40,
+     "me": 60,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Son kit donne déjà une partie de l'information, donc le wallhack lui apporte moins qu'on ne le croit. Il reste à lancer ses outils au bon moment.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 75,
+        "argument": "L'initiateur tire avec les mêmes armes que les autres, donc une visée parfaite gagne encore la plupart des manches. Il perd des points sur le duelliste car sa valeur vient aussi de la flèche de reconnaissance de Sova ou des flashs de Breach, à lancer pour l'équipe."
+       },
+       "contre": {
+        "score": 75,
+        "argument": "L'arme est la même que pour le duelliste, donc la visée parfaite gagne encore la plupart des duels. Mais l'initiateur cède souvent l'entrée au coéquipier qu'il aide avec la flèche de Sova ou le flash de Breach, et un mauvais moment gâche cette aide : 75 est juste."
+       },
+       "retenu": 75
+      },
+      "ma": {
+       "pour": {
+        "score": 45,
+        "argument": "Ce rôle consiste à choisir où et quand envoyer la flèche de Sova, le flash de Skye ou le choc de Breach pour que l'équipe entre au bon moment. Une IA règle cet enchaînement et l'utilisation de l'info obtenue, ce qui aide bien plus qu'un duelliste, mais les tirs suivants restent à gagner."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "La flèche de Sova demande un angle et une puissance précis, et le flash de Skye doit éclater au bon endroit : le moment choisi par l'IA ne suffit pas. En plus, le bénéfice revient surtout aux coéquipiers, qui doivent entrer à cet instant et gagner leurs tirs."
+       },
+       "retenu": 40
+      },
+      "me": {
+       "pour": {
+        "score": 75,
+        "argument": "Tout le rôle consiste à arracher de l'information : la flèche de reconnaissance de Sova peut être détruite, la triche jamais. Elle rend ce repérage inutile et dit aussi quand lancer chaque aveuglement et où tirer la Fureur du chasseur."
+       },
+       "contre": {
+        "score": 60,
+        "argument": "Que la triche rende la flèche de Sova inutile prouve que l'initiateur possède déjà une partie de cette information : il gagne donc moins qu'on ne le croit. Son outil montre aussi les ennemis à toute l'équipe, alors que la triche ne renseigne que lui : 75 l'égalerait à tort à Counter-Strike."
+       },
+       "retenu": 60
+      }
+     }
+    },
+    {
+     "id": "valorant-controleur",
+     "name": "Contrôleur",
+     "mi": 70,
+     "ma": 45,
+     "me": 55,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "Des fumées faciles à poser, mais qui demandent de choisir la ligne et la seconde. Le plus macro des quatre rôles.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 70,
+        "argument": "Les fumées de Brimstone se placent sur une carte et celles d'Omen dans une vue à part, sans geste difficile : c'est le kit le moins mécanique du jeu. Mais un Vandal tue toujours d'une balle dans la tête, donc un aimbot reste décisif après la fumée."
+       },
+       "contre": {
+        "score": 70,
+        "argument": "Un Vandal parfait reste décisif, donc on ne peut pas descendre plus bas. Les fumées d'Omen se placent sans adresse et leur valeur vient du moment et de l'endroit ; seuls certains lancers de Viper ou de Brimstone demandent un geste précis."
+       },
+       "retenu": 70
+      },
+      "ma": {
+       "pour": {
+        "score": 50,
+        "argument": "Les fumées de Brimstone se posent depuis une carte et celles d'Omen dans une vue à part, presque sans adresse : tout tient à quelle ligne couper, à quelle seconde, et quand en garder une pour l'après-pose. C'est le rôle de Valorant où une bonne consigne se transforme le plus directement en manches gagnées, sans dispenser de tirer juste."
+       },
+       "contre": {
+        "score": 40,
+        "argument": "Brimstone pose ses fumées sur une carte, donc la consigne s'exécute facilement et ce rôle mérite le plus haut score de Valorant. Mais les emplacements utiles de chaque site s'apprennent vite, Omen doit viser les siennes dans une vue à part, et une ligne bien coupée ne tue personne."
+       },
+       "retenu": 45
+      },
+      "me": {
+       "pour": {
+        "score": 65,
+        "argument": "Les fumigènes servent à couper la vue sans savoir qui regarde : connaître les angles tenus et le site visé permet de poser ceux d'Omen exactement où il faut et de tirer au travers. Bien placer ses fumigènes s'apprend aussi par cœur, d'où un score un peu sous les autres rôles."
+       },
+       "contre": {
+        "score": 55,
+        "argument": "Les fumigènes utiles bouchent presque toujours les mêmes passages, par exemple le ciel ou l'entrée du site : on les pose bien sans savoir qui est derrière. La triche aide surtout à choisir le moment et à tirer au travers, ce qui justifie le plus bas score méso de Valorant."
+       },
+       "retenu": 55
+      }
+     }
+    },
+    {
+     "id": "valorant-sentinelle",
+     "name": "Sentinelle",
+     "mi": 75,
+     "ma": 40,
+     "me": 70,
+     "zone": "Centre",
+     "contreditVideo": false,
+     "verdict": "En défense, savoir quel site sera attaqué change toute la mise en place. C'est le rôle de Valorant le plus sensible à l'information.",
+     "debat": {
+      "mi": {
+       "pour": {
+        "score": 80,
+        "argument": "La sentinelle tient souvent un angle, situation idéale pour une visée parfaite, et Chamber a même un pistolet et un sniper dans son kit. Les pièges de Killjoy ou Cypher travaillent seuls, ce qui la garde sous le duelliste."
+       },
+       "contre": {
+        "score": 75,
+        "argument": "Chamber, avec son pistolet et son sniper, est l'exception du rôle : la tourelle de Killjoy et les fils de Cypher agissent sans visée. Tenir un angle avantage déjà un tireur ordinaire, donc la visée parfaite n'y rapporte pas plus que chez l'initiateur."
+       },
+       "retenu": 75
+      },
+      "ma": {
+       "pour": {
+        "score": 45,
+        "argument": "Placer les fils de Cypher ou la tourelle de Killjoy, choisir quel site tenir seul et quand se replier se décide au calme, avant le contact. Une IA fournit de bien meilleurs pièges et changements de site, mais l'attaquant choisit où il frappe et le duel final reste à la visée."
+       },
+       "contre": {
+        "score": 35,
+        "argument": "De bons emplacements pour les fils de Cypher ou la tourelle de Killjoy se trouvent dans des guides, et l'adversaire peut détruire ces pièges ou attaquer l'autre site. L'IA ne sait pas où il ira ; elle prépare mieux la défense, puis un joueur moyen seul sur son site doit encore gagner ses tirs."
+       },
+       "retenu": 40
+      },
+      "me": {
+       "pour": {
+        "score": 75,
+        "argument": "La sentinelle doit deviner quel site sera attaqué : le savoir avant la manche permet à Killjoy de placer sa tourelle et ses nanoessaims du bon côté. Le fil piège de Cypher ne signale qu'un passage, alors que la triche montre toute l'attaque et la feinte."
+       },
+       "contre": {
+        "score": 65,
+        "argument": "C'est l'agent de Valorant qui gagne le plus en défense, car les nanoessaims de Killjoy ne se récupèrent pas une fois la manche lancée : bien deviner le site compte. Mais la tourelle, elle, se rappelle, et la moitié du match se joue en attaque, où il n'y a plus de site à deviner : 65, pas 75."
+       },
+       "retenu": 70
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

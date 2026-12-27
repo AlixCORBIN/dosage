@@ -10,10 +10,10 @@ type Props = {
   roleId: string | null
   onOpen: (gameId: string, roleId: string) => void
   onClose: () => void
-  onRates: (e: Entry, rates: Rates) => void
+  onRates: (e: Entry, patch: Rates & { at: Point }) => void
   /** Appelé une fois le geste terminé, avec les taux d'avant. */
   onMoved: (e: Entry, before: Rates) => void
-  onCreate: (rates: Rates) => void
+  onCreate: (rates: Rates, at: Point) => void
   isSaved: (id: string) => boolean
 }
 
@@ -27,8 +27,8 @@ const LABELS: { text: string; at: Point; axis?: 'micro' | 'macro' | 'meso' }[] =
 ]
 const code = (e: Entry) => {
   const s = e.role.name || e.game.name || '?'
-  const words = s.split(/[\s-]+/).filter(Boolean)
-  return words.length > 1 && !e.role.name ? words.map((w) => (/^\d+$/.test(w) ? w : w[0])).join('').slice(0, 4).toUpperCase() : /^\d+$/.test(s) ? s.slice(0, 4) : s.slice(0, 3)
+  const words = s.replace(/\(.*?\)/g, '').split(/[\s-]+/).filter(Boolean)
+  return words.length > 1 && !e.role.name ? words.map((w) => (/^\d+$/.test(w) ? w : w[0])).join('').slice(0, 3).toUpperCase() : /^\d+$/.test(s) ? s.slice(0, 4) : s.slice(0, 3)
 }
 const key = (e: Entry) => `${e.game.id}:${e.role.id}`
 
@@ -45,8 +45,8 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onRates, onMoved
       .filter((g) => g.id !== open?.id && (g.roles.length === 1 || isSaved(g.id)))
       .flatMap((game) => game.roles.map((role) => ({ game, role })))
     return spread([
-      ...mine.map((entry) => ({ entry, rates: pickRates(entry.role), room: 46, kind: 'role' as const })),
-      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), room: open ? 18 : 38, kind: open ? ('dot' as const) : ('game' as const) })),
+      ...mine.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: 46, kind: 'role' as const })),
+      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: open ? 18 : 38, kind: open ? ('dot' as const) : ('game' as const) })),
     ])
   }, [games, open, isSaved])
   // Pendant un geste, les autres jetons ne bougent pas.
@@ -81,7 +81,7 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onRates, onMoved
     const over = Math.hypot(p[0] - edge[0], p[1] - edge[1])
     const k = over ? rubber(over) / over : 0
     setDrag({ key: key(g.entry), at: [edge[0] + (p[0] - edge[0]) * k, edge[1] + (p[1] - edge[1]) * k] })
-    onRates(g.entry, ratesAt(edge))
+    onRates(g.entry, { ...ratesAt(edge), at: edge })
   }
   const up = () => {
     const g = grab.current
@@ -98,13 +98,21 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onRates, onMoved
     const from = items.find((i) => i.key === key(entry))!.at
     const step = e.shiftKey ? 24 : 6
     onOpen(entry.game.id, entry.role.id)
-    onRates(entry, ratesAt(nearestInside([from[0] + d[0] * step, from[1] + d[1] * step])))
+    const at = nearestInside([from[0] + d[0] * step, from[1] + d[1] * step])
+    onRates(entry, { ...ratesAt(at), at })
   }
 
   const active = open?.roles.find((r) => r.id === roleId) ?? null
   const shape = items.filter((i) => i.kind === 'role')
   const mid = shape.reduce((s, i) => [s[0] + i.at[0] / shape.length, s[1] + i.at[1] / shape.length], [0, 0])
   const ring = [...shape].sort((a, b) => Math.atan2(a.at[1] - mid[1], a.at[0] - mid[0]) - Math.atan2(b.at[1] - mid[1], b.at[0] - mid[0]))
+
+  // L'étiquette va vers l'extérieur du groupe, sauf si un autre rôle s'y trouve déjà.
+  const sideFor = (at: Point): 'left' | 'right' => {
+    const out = at[0] < mid[0] ? -1 : 1
+    const taken = (s: number) => shape.some(({ at: o }) => o !== at && Math.abs(o[1] - at[1]) < 32 && (o[0] - at[0]) * s > 0 && (o[0] - at[0]) * s < 110)
+    return (taken(out) && !taken(-out) ? -out : out) < 0 ? 'left' : 'right'
+  }
 
   return (
     <div
@@ -117,9 +125,9 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onRates, onMoved
         const r = ratesAt(p)
         if (open && active) {
           const entry = { game: open, role: active }
-          onRates(entry, r)
+          onRates(entry, { ...r, at: p })
           onMoved(entry, pickRates(active))
-        } else onCreate(r)
+        } else onCreate(r, p)
       }}
     >
       <Halftone />
@@ -144,7 +152,7 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onRates, onMoved
           current={i.kind === 'role' && i.entry.role.id === roleId}
           label={i.kind === 'role' ? i.entry.role.name || i.entry.game.name || 'Sans nom' : fullName(i.entry) || 'Sans nom'}
           code={code(i.entry)}
-          side={i.kind === 'role' && shape.length > 1 ? (i.at[0] < mid[0] ? 'left' : 'right') : undefined}
+          side={i.kind === 'role' && shape.length > 1 ? sideFor(i.at) : undefined}
           title={AXES.map((a) => `${a.label} ${i.rates[a.id]}`).join(', ') + `, ${zoneName(i.rates)}`}
           onPointerDown={down(i.entry)}
           onPointerMove={move}

@@ -2,8 +2,9 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Deck } from './Deck'
 import { GameMap } from './GameMap'
-import { fullName, zoneName, type Game, type Rates } from './model'
+import { fullName, zoneName, type Game, type Point, type Rates } from './model'
 import { ENTER, EXIT } from './motion'
+import { START } from './seeds'
 import { useGames } from './store'
 import { Debates, Profile } from './Views'
 
@@ -14,7 +15,7 @@ const viewFromHash = (): View => VIEWS.find(([v]) => v === location.hash.slice(1
 export function App() {
   const { games, put, drop, patchRole, isSaved, persisted } = useGames()
   const [view, setView] = useState<View>(viewFromHash)
-  const [sel, setSel] = useState<{ g: string; r: string } | null>({ g: 'league-of-legends', r: 'r1' })
+  const [sel, setSel] = useState<{ g: string; r: string } | null>(START)
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => void } | null>(null)
   const timer = useRef(0)
 
@@ -35,8 +36,8 @@ export function App() {
     setSel({ g, r })
     if (view !== 'jeux') location.hash = 'jeux'
   }
-  const create = (name: string, rates: Rates) => {
-    const g: Game = { id: crypto.randomUUID(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false }] }
+  const create = (name: string, rates: Rates, at?: Point) => {
+    const g: Game = { id: crypto.randomUUID(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false, at }] }
     put(g)
     pick(g.id, 'r0')
   }
@@ -63,7 +64,7 @@ export function App() {
             onClose={() => setSel(null)}
             onRates={(e, r) => patchRole(e.game, e.role.id, r)}
             onMoved={(e, before) => say(`${fullName(e) || 'Jeu'} déplacé`, () => patchRole(e.game, e.role.id, before))}
-            onCreate={(r) => create('', r)}
+            onCreate={(r, at) => create('', r, at)}
           />
           <p className="howto">{open ? `Glisser ${role?.name || open.name || 'le jeton'} sur le schéma, ou régler ses taux. Actuellement : ${zoneName(role!)}.` : 'Toucher un jeton pour l’ouvrir, ou une zone libre pour y placer un nouveau jeu.'}</p>
         </main>

@@ -53,10 +53,10 @@ aside { grid-area: 1 / 2 / 3 / 3; padding: 24px 0 96px 8px; margin-left: -8px; o
 
 /* Boutons et champs */
 button { cursor: pointer; }
-.find button, .line button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--key); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background 160ms ease-out, color 160ms ease-out, scale 120ms ease-out; }
-.find button:hover, .line button:hover, article > button:hover { background: var(--hush); }
+.find button, .line button, .arguments > button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--key); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background 160ms ease-out, color 160ms ease-out, scale 120ms ease-out; }
+.find button:hover, .line button:hover, .arguments > button:hover, article > button:hover { background: var(--hush); }
 button.solid, .find button[aria-pressed='true'], .line button[aria-pressed='true'], button.solid:hover { background: var(--key) !important; color: #fff; }
-.find button:active, .line button:active, article > button:active, .solid:active, .toast button:active, .swatch:active, .picks button:active { scale: 0.97; }
+.find button:active, .line button:active, .arguments > button:active, article > button:active, .solid:active, .toast button:active, .swatch:active, .picks button:active { scale: 0.97; }
 input:not([type='range']), textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--key); border-radius: 10px; background: var(--paper); }
 textarea { resize: vertical; display: block; }
 label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
@@ -100,9 +100,16 @@ nav a { position: relative; padding: 10px 0; color: var(--key); text-decoration:
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .line { display: flex; flex-wrap: wrap; gap: 8px; }
 
+.arguments { display: grid; gap: 12px; justify-items: start; }
+.arguments p { max-width: 65ch; }
+.arguments .sheet { margin: 0; }
+.arguments section { padding: 10px 0; display: grid; gap: 6px; }
+h4 { margin: 0; font: 700 18px/1.2 var(--display); }
+
 /* Débats et profil */
 .view { padding-right: 32px; display: grid; gap: 14px; justify-items: start; }
 .view h2 { font: 900 34px/1.05 var(--display); font-stretch: 120%; text-wrap: balance; }
+.view h2.second { margin-top: 40px; }
 .view h3 { font: 700 20px/1.2 var(--display); margin-top: 14px; }
 .view > p { max-width: 55ch; }
 article { border-top: 4px solid var(--key); padding: 6px 0 14px; margin-top: 10px; width: 100%; display: grid; gap: 12px; justify-items: start; }

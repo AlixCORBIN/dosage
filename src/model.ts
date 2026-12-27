@@ -1,7 +1,7 @@
 export type Axis = 'micro' | 'macro' | 'meso'
 export type Rates = Record<Axis, number>
 export type Taste = 2 | 1 | -1 | 0
-export type Role = Rates & { id: string; name: string; taste: Taste; why: string; debated: boolean }
+export type Role = Rates & { id: string; name: string; taste: Taste; why: string; debated: boolean; at?: Point }
 export type Origin = 'video' | 'proposition' | 'perso'
 export type Game = { id: string; name: string; origin: Origin; roles: Role[] }
 export type Point = readonly [number, number]
@@ -12,12 +12,17 @@ export const AXES: { id: Axis; label: string; cheat: string; hint: string }[] = 
   { id: 'meso', label: 'Méso', cheat: 'un wallhack', hint: 'Information, bluff, hasard' },
 ]
 
-/** En dessous de ce taux, un axe ne compte pas dans la zone. */
+/** Si aucun taux n'atteint ce minimum, le rôle n'est pas encore classé. */
 export const THRESHOLD = 10
+/** Règle de zone : un axe compte s'il atteint cette part de l'axe le plus fort. */
+export const SHARE = 0.5
 
 export const clampRate = (v: number) => Math.max(0, Math.min(100, Math.round(v) || 0))
 export const pickRates = (r: Rates): Rates => ({ micro: r.micro, macro: r.macro, meso: r.meso })
-export const activeAxes = (r: Rates) => AXES.filter((a) => r[a.id] >= THRESHOLD)
+export const activeAxes = (r: Rates) => {
+  const top = Math.max(r.micro, r.macro, r.meso)
+  return top < THRESHOLD ? [] : AXES.filter((a) => r[a.id] >= top * SHARE)
+}
 export const zoneKey = (r: Rates) => activeAxes(r).map((a) => a.id).join('+')
 
 const ZONES: Record<string, string> = {
@@ -28,7 +33,7 @@ const ZONES: Record<string, string> = {
   'micro+macro': 'Mi-acro',
   'micro+meso': 'Mi-so',
   'macro+meso': 'Ma-so',
-  'micro+macro+meso': 'Les trois',
+  'micro+macro+meso': 'Centre',
 }
 export const zoneName = (r: Rates) => ZONES[zoneKey(r)]
 
@@ -46,7 +51,7 @@ export const INKS: Record<Axis, readonly [number, number, number]> = {
   meso: [255, 79, 163],
 }
 /** Part commune aux trois encres qu'on retire avant de mélanger : sans ça, tout ce qui est au centre vire au gris. */
-const GREY = 0.7
+const GREY = 0.85
 export function mix(rates: Rates): [number, number, number] {
   const top = Math.max(rates.micro, rates.macro, rates.meso)
   const grey = Math.min(rates.micro, rates.macro, rates.meso) * GREY
@@ -70,22 +75,35 @@ export const RADIUS = 190
 export const CENTERS: Record<Axis, Point> = { micro: [255, 252], macro: [425, 252], meso: [340, 399] }
 /** Place d'un rôle qui n'est encore dans aucun ensemble. */
 export const PARKING: Point = [110, 560]
-const FULL_DEPTH = 150
+/** Profondeur dans un cercle à partir de laquelle son taux est au maximum. */
+const FULL_DEPTH = 110
+/** Distance au bord d'un cercle au-delà de laquelle son taux tombe à zéro. */
+const FALLOFF = 60
 
 const depth = (p: Point, a: Axis) => RADIUS - Math.hypot(p[0] - CENTERS[a][0], p[1] - CENTERS[a][1])
-const rawRate = (p: Point, a: Axis) => {
-  const d = depth(p, a)
-  return d <= 0 ? 0 : Math.min(100, THRESHOLD + ((100 - THRESHOLD) * d) / FULL_DEPTH)
+/**
+ * Le cercle le plus proche donne la force, les autres une part de cette force.
+ * Cette part vaut SHARE pile sur le bord d'un cercle : être dans un cercle et
+ * compter dans la zone, c'est la même chose.
+ */
+function rawRates(p: Point): Rates {
+  const d = { micro: depth(p, 'micro'), macro: depth(p, 'macro'), meso: depth(p, 'meso') }
+  const deepest = Math.max(d.micro, d.macro, d.meso)
+  if (deepest <= 0) return { micro: 0, macro: 0, meso: 0 }
+  const top = Math.min(100, THRESHOLD + ((100 - THRESHOLD) * deepest) / FULL_DEPTH)
+  const rate = (v: number) => top * (v >= 0 ? SHARE + ((1 - SHARE) * v) / deepest : SHARE * Math.max(0, 1 + v / FALLOFF))
+  return { micro: rate(d.micro), macro: rate(d.macro), meso: rate(d.meso) }
 }
-const rawRates = (p: Point): Rates => ({
-  micro: rawRate(p, 'micro'),
-  macro: rawRate(p, 'macro'),
-  meso: rawRate(p, 'meso'),
-})
 /** Comme un sélecteur de couleur : plus on va au cœur d'un cercle, plus son taux monte. */
-export const ratesAt = (p: Point): Rates => {
-  const r = rawRates(p)
-  return { micro: clampRate(r.micro), macro: clampRate(r.macro), meso: clampRate(r.meso) }
+export function ratesAt(p: Point): Rates {
+  const raw = rawRates(p)
+  const top = clampRate(Math.max(raw.micro, raw.macro, raw.meso))
+  // L'arrondi ne doit pas faire changer de zone un point proche d'un bord.
+  const round = (a: Axis) => {
+    const limit = top * SHARE
+    return depth(p, a) >= 0 ? Math.max(Math.ceil(limit), clampRate(raw[a])) : Math.max(0, Math.min(Math.ceil(limit) - 1, clampRate(raw[a])))
+  }
+  return { micro: round('micro'), macro: round('macro'), meso: round('meso') }
 }
 export const inside = (p: Point) => AXES.some((a) => depth(p, a.id) > 0)
 
@@ -106,36 +124,46 @@ for (let x = 68; x <= 612; x += 8)
   }
 const gap = (a: Rates, b: Rates) => Math.hypot(a.micro - b.micro, a.macro - b.macro, a.meso - b.meso)
 
+/** L'équilibre entre les axes compte plus que leur force : trois taux moyens et égaux vont au centre. */
+function misfit(a: Rates, b: Rates) {
+  const [ta, tb] = [Math.max(a.micro, a.macro, a.meso) || 1, Math.max(b.micro, b.macro, b.meso) || 1]
+  return 100 * Math.hypot(a.micro / ta - b.micro / tb, a.macro / ta - b.macro / tb, a.meso / ta - b.meso / tb) + 0.25 * Math.abs(ta - tb)
+}
+
 /** Meilleure position pour ces taux, sans sortir de leur zone. */
 export function pointFor(r: Rates): Point {
   const zone = zoneKey(r)
   if (!zone) return PARKING
-  // Un axe sous le seuil est traité comme nul : il ne tire pas le jeton vers son cercle.
-  const goal: Rates = { micro: 0, macro: 0, meso: 0 }
-  for (const a of activeAxes(r)) goal[a.id] = r[a.id]
-  let best = GRID[zone][0]
-  let cost = Infinity
-  for (const p of GRID[zone]) {
-    const c = gap(rawRates(p), goal)
-    if (c < cost) [best, cost] = [p, c]
-  }
-  for (let step = 4; step > 0.2; step /= 2)
-    for (let moved = true; moved; ) {
-      moved = false
-      for (const [dx, dy] of [[step, 0], [-step, 0], [0, step], [0, -step]]) {
-        const p: Point = [best[0] + dx, best[1] + dy]
-        const c = gap(rawRates(p), goal)
-        if (c < cost - 1e-6 && zoneKey(ratesAt(p)) === zone) [best, cost, moved] = [p, c, true]
+  // Affiner depuis plusieurs départs : le coût a des creux secondaires.
+  const starts = GRID[zone].map((p) => ({ p, c: misfit(rawRates(p), r) })).sort((x, y) => x.c - y.c).slice(0, 8)
+  let best = starts[0]
+  for (let { p, c } of starts) {
+    for (let step = 4; step > 0.2; step /= 2)
+      for (let moved = true; moved; ) {
+        moved = false
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) {
+          const q: Point = [p[0] + dx * step, p[1] + dy * step]
+          const cost = misfit(rawRates(q), r)
+          if (cost < c - 1e-6 && zoneKey(ratesAt(q)) === zone) [p, c, moved] = [q, cost, true]
+        }
       }
-    }
-  return best
+    if (c < best.c) best = { p, c }
+  }
+  return best.p
+}
+
+/** Plusieurs points du schéma peuvent donner les mêmes taux : on garde celui où le jeton a été posé. */
+const restingPoint = (r: Rates, at?: Point): Point => {
+  if (!at) return pointFor(r)
+  const there = ratesAt(at)
+  return gap(there, r) < 0.5 ? at : pointFor(r)
 }
 
 /** Écarte les jetons qui se recouvrent en les gardant dans leur zone. */
-export function spread<T extends { rates: Rates; room: number }>(items: T[]): (T & { at: Point })[] {
+export function spread<T extends { rates: Rates; room: number; rest?: Point }>(items: T[]): (T & { at: Point })[] {
   const placed: { at: Point; room: number }[] = []
   return items.map((it) => {
-    const ideal = pointFor(it.rates)
+    const ideal = restingPoint(it.rates, it.rest)
     const free = (p: Point) =>
       placed.every((o) => Math.hypot(p[0] - o.at[0], p[1] - o.at[1]) >= (it.room + o.room) / 2)
     let at = ideal

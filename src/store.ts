@@ -24,6 +24,7 @@ export function parseSaved(raw: string | null): Game[] {
           taste: r?.taste === 2 || r?.taste === 1 || r?.taste === -1 ? r.taste : 0,
           why: String(r?.why ?? ''),
           debated: r?.debated === true,
+          at: Array.isArray(r?.at) && r.at.length === 2 && r.at.every(Number.isFinite) ? [r.at[0], r.at[1]] : undefined,
         })),
       }))
   } catch {

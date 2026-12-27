@@ -1,12 +1,12 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
-import { cheatSentence, css, mix, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
+import { AXES, cheatSentence, css, mix, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT } from './motion'
-import { seedOf } from './seeds'
+import { debateOf, seedOf, type Debate } from './seeds'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
-const ORIGIN = { video: 'Zone vue dans la vidéo', proposition: 'Proposition de départ', perso: 'Ajouté par toi' }
+const ORIGIN = { video: 'Cité dans la vidéo', proposition: 'Proposition de départ', perso: 'Ajouté par toi' }
 
 export type DeckProps = {
   games: Game[]
@@ -85,6 +85,7 @@ function Editor({ g, ...p }: DeckProps & { g: Game }) {
   const role = g.roles.find((r) => r.id === p.roleId) ?? g.roles[0]
   const seed = seedOf(g.id)
   const model = seed?.roles.find((r) => r.id === role.id) ?? null
+  const debate = debateOf(g.id, role.id)
   const split = g.roles.length > 1 || role.name !== ''
   const roleInput = useRef<HTMLInputElement>(null)
   const nameInput = useRef<HTMLInputElement>(null)
@@ -125,12 +126,40 @@ function Editor({ g, ...p }: DeckProps & { g: Game }) {
       <label className="why">Pourquoi cette place
         <textarea value={role.why} maxLength={1000} rows={2} onChange={(e) => patch({ why: e.target.value })} />
       </label>
+      {debate && <Arguments key={role.id} d={debate} />}
       <div className="line">
         <button type="button" aria-pressed={role.debated} onClick={() => patch({ debated: !role.debated })}>À débattre</button>
         <button type="button" onClick={addRole}>{split ? 'Ajouter un rôle' : 'Diviser par rôle'}</button>
         {g.roles.length > 1 && <button type="button" onClick={removeRole}>Retirer ce rôle</button>}
         {p.isSaved(g.id) && <button type="button" onClick={() => p.onDrop(g)}>{seed ? 'Revenir au départ' : 'Supprimer ce jeu'}</button>}
       </div>
+    </div>
+  )
+}
+
+/** Le débat qui a donné les taux de départ : une voix pour, une voix contre, par axe. */
+function Arguments({ d }: { d: Debate }) {
+  const [shown, setShown] = useState(false)
+  return (
+    <div className="arguments">
+      <p><b>Verdict de départ.</b> {d.verdict}</p>
+      <button type="button" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? 'Replier le débat' : 'Lire le débat'}</button>
+      <AnimatePresence initial={false}>
+        {shown && (
+          <motion.div className="sheet" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transition: ENTER }} exit={{ height: 0, opacity: 0, transition: EXIT }}>
+            {AXES.map((a) => {
+              const x = d.axes[a.id]
+              return (
+                <section key={a.id}>
+                  <h4>{a.label}, {x.retenu} retenu</h4>
+                  <p><b>Pour, {x.pour.score}.</b> {x.pour.argument}</p>
+                  <p><b>Contre, {x.contre.score}.</b> {x.contre.argument}</p>
+                </section>
+              )
+            })}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

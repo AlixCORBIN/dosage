@@ -1,45 +1,33 @@
-import type { Game, Origin } from './model'
+import data from './data/classement-initial.json'
+import type { Axis, Game, Rates } from './model'
 
-type Raw = [name: string, micro: number, macro: number, meso: number]
-const game = (id: string, name: string, origin: Origin, roles: Raw[]): Game => ({
-  id,
-  name,
-  origin,
-  roles: roles.map(([n, micro, macro, meso], i) => ({
-    id: `r${i}`, name: n, micro, macro, meso, taste: 0, why: '', debated: false,
-  })),
-})
-const video = (id: string, name: string, micro: number, macro: number, meso: number) =>
-  game(id, name, 'video', [['', micro, macro, meso]])
+/** Classement de départ. Pour corriger un taux ou un argument, modifier le fichier JSON. */
+export type Voice = { score: number; argument: string }
+export type Debate = { verdict: string; axes: Record<Axis, { pour: Voice; contre: Voice; retenu: number }> }
 
-/** « video » : la zone vient de la vidéo de Cam, les taux sont estimés. « proposition » : tout est à débattre. */
-export const SEEDS: Game[] = [
-  game('league-of-legends', 'League of Legends', 'proposition', [
-    ['Top', 65, 60, 35], ['Jungle', 35, 75, 75], ['Mid', 75, 55, 50], ['ADC', 90, 40, 25], ['Support', 45, 55, 80],
-  ]),
-  game('valorant', 'Valorant', 'proposition', [
-    ['Duelliste', 90, 15, 45], ['Initiateur', 55, 45, 80], ['Contrôleur', 50, 75, 60], ['Sentinelle', 50, 60, 75],
-  ]),
-  game('overwatch', 'Overwatch', 'proposition', [['Tank', 45, 65, 55], ['DPS', 90, 25, 40], ['Soutien', 50, 60, 50]]),
-  video('osu', 'osu!', 95, 0, 0),
-  video('ghostrunner', 'Ghostrunner', 90, 0, 0),
-  video('hill-climb-racing', 'Hill Climb Racing', 85, 0, 0),
-  video('superhot', 'Superhot', 80, 0, 0),
-  video('2048', '2048', 0, 90, 0),
-  video('among-us', 'Among Us', 0, 0, 90),
-  video('trackmania', 'Trackmania', 85, 55, 0),
-  video('sekiro', 'Sekiro', 85, 35, 0),
-  video('doom-eternal', 'Doom Eternal', 75, 55, 0),
-  video('8-ball-pool', '8 Ball Pool', 65, 65, 0),
-  video('mario-kart-8', 'Mario Kart 8', 55, 0, 70),
-  video('splitgate-2', 'Splitgate 2', 80, 0, 45),
-  video('chivalry-2', 'Chivalry 2', 65, 0, 60),
-  video('fc-24', 'FC 24', 65, 0, 55),
-  video('hearthstone', 'Hearthstone', 0, 65, 65),
-  video('pokemon', 'Pokémon compétitif', 0, 60, 75),
-  video('teamfight-tactics', 'Teamfight Tactics', 0, 75, 50),
-  video('counter-strike', 'Counter-Strike', 95, 15, 45),
-  video('rocket-league', 'Rocket League', 90, 15, 15),
-  video('apex-legends', 'Apex Legends', 60, 60, 60),
-]
+const rates = (r: { mi: number; ma: number; me: number }): Rates => ({ micro: r.mi, macro: r.ma, meso: r.me })
+const seeds: Game[] = data.jeux.map((g) => ({
+  id: g.id,
+  name: g.name,
+  origin: g.video.cite ? 'video' : 'proposition',
+  roles: g.roles.map((r) => ({ id: r.id, name: r.name, ...rates(r), taste: 0, why: '', debated: false })),
+}))
+// Les jeux divisés par rôle d'abord : c'est là que le classement devient intéressant.
+export const SEEDS: Game[] = [...seeds].sort((a, b) => Number(b.roles.length > 1) - Number(a.roles.length > 1))
 export const seedOf = (id: string) => SEEDS.find((g) => g.id === id)
+
+const lol = SEEDS.find((g) => g.name === 'League of Legends') ?? SEEDS[0]
+/** Ce qui est ouvert à l'arrivée. */
+export const START = { g: lol.id, r: (lol.roles.find((r) => r.name === 'Jungle') ?? lol.roles[0]).id }
+
+export function debateOf(gameId: string, roleId: string): Debate | null {
+  const r = data.jeux.find((g) => g.id === gameId)?.roles.find((x) => x.id === roleId)
+  return r ? { verdict: r.verdict, axes: { micro: r.debat.mi, macro: r.debat.ma, meso: r.debat.me } } : null
+}
+
+/** Les places où le débat ne suit pas la vidéo. */
+export const CONTESTED = data.jeux.flatMap((g) =>
+  g.roles.filter((r) => r.contreditVideo).map((r) => ({
+    gameId: g.id, roleId: r.id, name: r.name ? `${g.name}, ${r.name}` : g.name, videoZone: g.video.zone, rates: rates(r), verdict: r.verdict,
+  })),
+)
