@@ -3,20 +3,22 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { AXES, clampRate, inkCss, type Rates } from './model'
 import { reduced, rubber } from './motion'
 
-type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void }
+type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void; onGrab: () => () => void; onSettled: (back: () => void) => void }
 
 /** Trois taux. Le mot s'élargit avec sa valeur ; tirer au-delà du bord étire la barre, jamais le texte. */
-export function Dosers({ rates, model, onChange }: Props) {
+export function Dosers({ rates, model, onChange, onGrab, onSettled }: Props) {
   return (
     <div className="dosers">
       {AXES.map((a) => (
-        <Doser key={a.id} label={a.label} hint={a.hint} ink={inkCss(a.id)} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} />
+        <Doser key={a.id} label={a.label} hint={a.hint} ink={inkCss(a.id)} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} onGrab={onGrab} onSettled={onSettled} />
       ))}
     </div>
   )
 }
 
-function Doser({ label, hint, ink, value, model, onChange }: { label: string; hint: string; ink: string; value: number; model: number | null; onChange: (v: number) => void }) {
+type DoserProps = Pick<Props, 'onGrab' | 'onSettled'> & { label: string; hint: string; ink: string; value: number; model: number | null; onChange: (v: number) => void }
+
+function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: DoserProps) {
   const track = useRef<HTMLDivElement>(null)
   const pull = useRef(0)
   const stretch = (over: number, side: 'left' | 'right') => {
@@ -32,8 +34,10 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
     animate(from, 0, { type: 'spring', stiffness: 420, damping: 18, onUpdate: (v) => { if (track.current) stretch(v, side) } })
   }
   /** Geste en cours. Au doigt, il ne commence qu'après un mouvement horizontal : défiler la page ne change pas le taux. */
-  const hold = useRef<{ x: number; before: number; live: boolean } | null>(null)
+  const hold = useRef<{ x: number; before: number; back: () => void; live: boolean } | null>(null)
   const range = useRef<HTMLInputElement>(null)
+  /** Valeur avant la saisie, rendue par Échap. */
+  const first = useRef(value)
   const [typed, setTyped] = useState<string | null>(null)
 
   const follow = (x: number) => {
@@ -47,8 +51,8 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
     else if (pull.current) stretch(0, 'left')
   }
   const down = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button || (e.target as Element).closest('.exact')) return
-    hold.current = { x: e.clientX, before: value, live: e.pointerType !== 'touch' }
+    if (e.button) return
+    hold.current = { x: e.clientX, before: value, back: onGrab(), live: e.pointerType !== 'touch' }
     if (!hold.current.live) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -66,7 +70,9 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
     follow(e.clientX)
   }
   const up = (e: PointerEvent<HTMLDivElement>) => {
-    if (hold.current && !hold.current.live) follow(e.clientX)
+    const h = hold.current
+    if (h && !h.live) follow(e.clientX)
+    if (h) onSettled(h.back)
     hold.current = null
     release()
   }
@@ -77,14 +83,15 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
   }
   return (
     <div className="doser" style={{ '--ink': ink, '--v': value } as CSSProperties}>
-      <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
-        <span className="track" ref={track}><span className="fill" /><span className="edge" /></span>
-        <span className="word" aria-hidden="true">{label}</span>
-        <output aria-hidden="true">{value}</output>
-        {/* Le même texte en noir, visible seulement là où l’encre passe dessous. */}
-        <span className="inked" aria-hidden="true"><span className="word">{label}</span><output>{value}</output></span>
-        {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
-        <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => onChange(+e.target.value)} />
+      <div className="row">
+        <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
+          <span className="track" ref={track}><span className="fill" /><span className="edge" /></span>
+          <span className="word" aria-hidden="true">{label}</span>
+          {/* Le même mot en noir, visible seulement là où l’encre passe dessous. */}
+          <span className="inked" aria-hidden="true"><span className="word">{label}</span></span>
+          {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
+          <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => onChange(+e.target.value)} />
+        </div>
         <input
           className="exact"
           inputMode="numeric"
@@ -92,9 +99,12 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
           aria-label={`${label}, valeur exacte`}
           title="Écrire une valeur"
           value={typed ?? value}
-          onFocus={(e) => { setTyped(String(value)); e.target.select() }}
+          onFocus={(e) => { first.current = value; setTyped(String(value)); e.target.select() }}
           onBlur={() => setTyped(null)}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur() }}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') onChange(first.current)
+            if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+          }}
           onChange={(e) => {
             const t = e.target.value.replace(/\D/g, '').slice(0, 3)
             setTyped(t)

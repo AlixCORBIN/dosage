@@ -21,12 +21,16 @@ export type DeckProps = {
   onDropRole: (g: Game, roleId: string) => void
   onRole: (g: Game, roleId: string, patch: Partial<Role>) => void
   onAdd: (name: string) => void
+  onGrab: (g: Game, roleId: string) => () => void
+  onSettled: (back: () => void) => void
 }
 
 /** Le nuancier : une bande par jeu, un échantillon par rôle. */
 export function Deck(p: DeckProps) {
   const [q, setQ] = useState('')
   const [own, setOwn] = useState(false)
+  const settled = useRef(false)
+  useEffect(() => { settled.current = true }, [])
   const needle = slug(q)
   const some = p.games.some((g) => p.isSaved(g.id))
   const list = p.games.filter((g) => (needle || !own || !some || p.isSaved(g.id)) && slug(`${g.name} ${g.roles.map((r) => r.name).join(' ')}`).includes(needle))
@@ -39,7 +43,7 @@ export function Deck(p: DeckProps) {
         {some && !needle && <button type="button" aria-pressed={own} onClick={() => setOwn(!own)}>Mes dosages</button>}
       </form>
       <ul className="deck">
-        {list.map((g) => <Strip key={g.id} g={g} {...p} />)}
+        {list.map((g) => <Strip key={g.id} g={g} settled={settled} {...p} />)}
       </ul>
       {needle && !exact && (
         <div className="add">
@@ -58,14 +62,12 @@ const movedFromSeed = (g: Game) => {
   return !!seed && shape(seed) !== shape(g)
 }
 
-function Strip({ g, ...p }: DeckProps & { g: Game }) {
+function Strip({ g, settled, ...p }: DeckProps & { g: Game; settled: { current: boolean } }) {
   const isOpen = p.open?.id === g.id
   const li = useRef<HTMLLIElement>(null)
-  const arrived = useRef(false)
   useLayoutEffect(() => {
-    // Le jeu déjà ouvert à l'arrivée ne fait pas défiler la page.
-    if (!arrived.current) { arrived.current = true; if (isOpen && !scrollY) return }
-    if (isOpen) return holdInView(li.current!)
+    // Un jeu déjà ouvert quand la liste s'affiche ne fait pas défiler la page.
+    if (isOpen && settled.current) return holdInView(li.current!)
   }, [isOpen])
   return (
     <li className="strip" data-open={isOpen || undefined} data-game={g.id} ref={li}>
@@ -131,7 +133,7 @@ function Editor({ g, ...p }: DeckProps & { g: Game }) {
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg>
         </button>
       </div>
-      <Dosers rates={role} model={model} onChange={patch} />
+      <Dosers rates={role} model={model} onChange={patch} onGrab={() => p.onGrab(g, role.id)} onSettled={p.onSettled} />
       <div className="line" role="group" aria-label="Ton avis">
         {TASTES.map(([v, t]) => <button key={v} type="button" aria-pressed={role.taste === v} onClick={() => patch({ taste: role.taste === v ? 0 : v })}>{t}</button>)}
       </div>

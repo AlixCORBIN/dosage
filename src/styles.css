@@ -71,10 +71,10 @@ nav, .find { position: sticky; top: 0; z-index: 3; background: var(--paper); mar
 
 /* Boutons et champs */
 button { cursor: pointer; }
-.find button, .line button, .arguments > button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out); }
-.find button:hover, .line button:hover, .arguments > button:hover, article > button:hover { background: var(--hush); }
+.find button, .add button, .line button, .arguments > button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--line); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out); }
+.find button:hover, .add button:hover, .line button:hover, .arguments > button:hover, article > button:hover { background: var(--hush); }
 button.solid, .find button[aria-pressed='true'], .line button[aria-pressed='true'], button.solid:hover { background: var(--key) !important; color: var(--paper); }
-.find button:active, .line button:active, .arguments > button:active, article > button:active, .solid:active, .toast button:active, .swatch:active, .picks button:active { scale: 0.97; }
+.find button:active, .add button:active, .line button:active, .arguments > button:active, article > button:active, .solid:active, .toast button:active, .swatch:active, .picks button:active { scale: 0.97; }
 input:not([type='range']), textarea { width: 100%; min-height: 44px; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--paper); }
 textarea { resize: vertical; display: block; }
 label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
@@ -134,13 +134,13 @@ nav a { position: relative; padding: 10px 0; color: var(--key); text-decoration:
 .inked { position: absolute; inset: 0; color: #000; }
 .fill { position: absolute; inset: 0; border-radius: 10px; background: var(--ink); }
 .word { position: absolute; left: 16px; top: 50%; translate: 0 -50%; font: 900 32px/1 var(--display); font-stretch: calc(50% + var(--v) * 1%); white-space: nowrap; }
-.bar output { position: absolute; right: 12px; width: 48px; text-align: center; top: 50%; translate: 0 -50%; font: 700 22px/1 var(--text); font-variant-numeric: tabular-nums; }
 .model { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dotted var(--key); translate: -1.5px 0; pointer-events: none; }
 /* Le curseur natif sert au clavier et aux lecteurs d'écran ; les gestes passent par la barre. */
 .bar input[type='range'] { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
-.bar .exact { position: absolute; right: 8px; top: 8px; width: 56px; height: 44px; min-height: 0; padding: 0; text-align: center; font: 700 22px/1 var(--text); color: transparent; background: none; border-color: transparent; border-radius: 8px; cursor: text; user-select: text; touch-action: manipulation; }
-.bar .exact:hover { border-color: var(--line); }
-.bar .exact:focus { color: var(--key); background: var(--paper); border-color: var(--key); outline: none; }
+.row { display: grid; grid-template-columns: minmax(0, 1fr) 60px; gap: 8px; }
+.exact:not([type='range']) { height: 60px; padding: 0; text-align: center; font: 700 22px/1 var(--text); font-variant-numeric: tabular-nums; border-color: transparent; background: none; touch-action: manipulation; }
+.exact:not([type='range']):hover { border-color: var(--line); }
+.exact:not([type='range']):focus { border-color: var(--key); outline: none; }
 .bar:has([type='range']:focus-visible) .track { outline: 3px solid var(--key); outline-offset: 3px; }
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .line { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -168,7 +168,9 @@ article { border-top: 4px solid var(--line); padding: 6px 0 14px; margin-top: 10
 .picks i { flex: none; width: 64px; height: 40px; }
 .picks small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
 
-.toast { position: fixed; right: 24px; bottom: 20px; z-index: 20; max-width: calc(100vw - 48px); padding: 8px 8px 8px 18px; min-height: 60px; display: flex; align-items: center; gap: 16px; background: var(--key); color: var(--paper); border-radius: 12px; transform-origin: 100% 100%; box-shadow: 0 0 0 3px var(--paper); }
+.toast { position: fixed; left: 24px; bottom: 20px; z-index: 20; max-width: calc(100vw - 48px); padding: 8px 8px 8px 18px; min-height: 60px; display: flex; align-items: center; gap: 16px; background: var(--key); color: var(--paper); border-radius: 12px; transform-origin: 0 100%; }
+/* Le message prend la place de l'aide. */
+.howto[data-off] { visibility: hidden; }
 .toast span { text-wrap: balance; }
 .toast span:only-child { padding-right: 10px; }
 .toast button { border-color: var(--paper); }
@@ -178,7 +180,10 @@ article { border-top: 4px solid var(--line); padding: 6px 0 14px; margin-top: 10
   header { position: static; padding: 16px 16px 4px; flex-wrap: wrap; gap: 2px 14px; }
   h1 { font-size: 32px; }
   .stage { height: auto; padding: 6px 16px 8px; background: var(--paper); z-index: 5; border-bottom: 4px solid var(--line); }
-  .map { width: min(100%, calc(46svh * 680 / 640)); }
+  .map { width: min(100%, calc(42svh * 680 / 640)); }
+  /* Pendant la saisie, le clavier prend déjà la moitié de l'écran : le schéma lui laisse la place. */
+  main:has(.side :is(textarea, input:not([type='range'])):focus) .stage { position: static; }
+  .howto[data-off] { visibility: visible; }
   .howto { font-size: 14px; min-height: 0; text-align: center; align-self: center; text-wrap: balance; }
   .howto .wide { display: none; }
   .set { font-size: 36px; }
@@ -196,7 +201,7 @@ article { border-top: 4px solid var(--line); padding: 6px 0 14px; margin-top: 10
   nav { position: fixed; inset: auto 0 0; z-index: 6; margin: 0; padding: 6px 16px calc(6px + env(safe-area-inset-bottom)); height: auto; border-top: 4px solid var(--line); }
   html { scroll-padding-bottom: 80px; }
   .toast { left: 16px; right: 16px; bottom: calc(76px + env(safe-area-inset-bottom)); max-width: none; justify-content: space-between; }
-  /* Jeu ouvert, les autres jeux ne sont que des repères : trop serrés pour être touchés. */
+  /* Trop serrés pour être visés un par un : le schéma ouvre le plus proche du doigt. */
   .dot { pointer-events: none; }
   .find, .add { padding-right: 16px; }
   .editor, .view { padding-right: 16px; }
@@ -210,13 +215,23 @@ article { border-top: 4px solid var(--line); padding: 6px 0 14px; margin-top: 10
   .swatch { padding: 5px 6px; font-size: 12px; }
   .strip[data-open] .swatch[aria-pressed='true'] { font-size: 13px; }
 }
+@media (max-width: 360px) {
+  .game { --d: 23px; }
+  nav { gap: 18px; }
+  nav a { font-size: 18px; }
+}
+/* Petit téléphone : laisser au moins la moitié de l'écran à la liste. */
+@media (max-width: 1080px) and (max-height: 700px) {
+  .howto { display: none; }
+  .map { width: min(100%, calc(37svh * 680 / 640)); }
+}
 /* Écran très bas, téléphone couché ou fort zoom : le schéma ne reste pas collé. */
 @media (max-width: 1080px) and (max-height: 500px) {
   .stage { position: static; }
   .map { width: min(100%, calc(80svh * 680 / 640)); }
 }
 @media (forced-colors: active) {
-  .map text { fill: CanvasText; }
+  .map text, .map .cheat { fill: CanvasText; }
   .fill, .edge, .disc, .swatch, .sample, .player, .picks i { forced-color-adjust: none; }
 }
 @media (prefers-reduced-motion: reduce) {

@@ -21,8 +21,8 @@ type Props = {
 }
 
 const LABELS: { text: string; at: Point; axis?: 'micro' | 'macro' | 'meso'; cheat?: string }[] = [
-  { text: 'Micro', at: [112, 62], axis: 'micro', cheat: 'aimbot' },
-  { text: 'Macro', at: [568, 62], axis: 'macro', cheat: 'IA parfaite' },
+  { text: 'Micro', at: [112, 48], axis: 'micro', cheat: 'aimbot' },
+  { text: 'Macro', at: [568, 48], axis: 'macro', cheat: 'IA parfaite' },
   { text: 'Méso', at: [340, 618], axis: 'meso', cheat: 'wallhack' },
   { text: 'Mi-acro', at: [340, 62] },
   { text: 'Mi-so', at: [92, 440] },
@@ -61,7 +61,7 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
       .flatMap((game) => game.roles.map((role) => ({ game, role })))
     return spread([
       ...mine.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: room(46, 36), kind: 'role' as const })),
-      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: open ? 18 : room(38, 30), kind: open ? ('dot' as const) : ('game' as const) })),
+      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: open ? 18 : room(38, Math.min(30, width * 0.09)), kind: open ? ('dot' as const) : ('game' as const) })),
     ])
   // Pendant un geste, les autres jetons ne bougent pas : inutile de tout replacer à chaque image.
   }, [dragging ? null : games, open?.id, width])
@@ -178,6 +178,14 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
       onClick={(e) => {
         if ((e.target as Element).closest('.token')) return
         const p = toMap(e)
+        if (open) {
+          // Au doigt, les petits repères sont trop serrés pour être visés : on ouvre le plus proche.
+          const near = items
+            .filter((i) => i.kind === 'dot')
+            .map((i) => ({ i, d: (Math.hypot(i.at[0] - p[0], i.at[1] - p[1]) * width) / SIZE[0] }))
+            .sort((a, b) => a.d - b.d)[0]
+          if (near && near.d < 22 && matchMedia('(max-width: 1080px)').matches) return onOpen(near.i.entry.game.id, near.i.entry.role.id)
+        }
         if (!inside(p)) return onClose()
         // Jeu ouvert, un clic dans le vide ne change rien : on déplace en glissant.
         if (open) return

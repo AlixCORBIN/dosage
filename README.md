@@ -27,6 +27,7 @@ npm run dev
 
 ## Où sont les choses
 
+- `src/page.ts` : défilement et focus
 - `src/theme.ts` : mode sombre ou clair
 - `src/model.ts` : zones, couleurs, position sur le schéma, profil
 - `src/seeds.ts` : jeux de départ

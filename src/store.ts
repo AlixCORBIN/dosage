@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { clampRate, type Game, type Role } from './model'
-import { SEEDS } from './seeds'
+import { SEEDS, seedOf } from './seeds'
 
 /** Seuls les jeux ajoutés ou modifiés sont enregistrés : les repères restent dans le code. */
 const KEY = 'dosage.v1'
@@ -12,7 +12,7 @@ export function parseSaved(raw: string | null): Game[] {
     return list
       .filter((g) => g && typeof g.id === 'string' && Array.isArray(g.roles) && g.roles.length)
       // Un jeu ajouté mais jamais nommé n'a pas été gardé.
-      .filter((g) => g.origin === 'video' || g.origin === 'proposition' || String(g.name ?? '').trim())
+      .filter((g) => g.origin === 'video' || g.origin === 'proposition' || String(g.name ?? '').trim() || g.roles.length > 1 || g.roles[0]?.taste || g.roles[0]?.why)
       .map((g): Game => ({
         id: g.id,
         name: String(g.name ?? ''),
@@ -68,7 +68,23 @@ export function useGames() {
       return l.some((x) => x.id === game.id) ? l.map((x) => (x.id === game.id ? next : x)) : [next, ...l]
     })
   }, [])
-  /** À appeler avant une modification : rend la fonction qui remet le jeu exactement comme il était. */
+  /** Remet un rôle retiré à sa place. */
+  const putRole = useCallback((id: string, role: Role, at: number) => setSaved((l) => l.flatMap((g) => {
+    if (g.id !== id) return [g]
+    const back = { ...g, roles: [...g.roles.slice(0, at), role, ...g.roles.slice(at)] }
+    return JSON.stringify(back) === JSON.stringify(seedOf(id)) ? [] : [back]
+  })), [])
+  /** À appeler avant un déplacement : rend la fonction qui remet les taux, sans toucher à ce qui a été écrit depuis. */
+  const beforeMove = useCallback((game: Game, roleId: string) => {
+    const { micro, macro, meso, at } = game.roles.find((r) => r.id === roleId)!
+    return () => setSaved((l) => l.flatMap((g) => {
+      if (g.id !== game.id) return [g]
+      const back = { ...g, roles: g.roles.map((r) => (r.id === roleId ? { ...r, micro, macro, meso, at } : r)) }
+      // Revenu au départ : le jeu n'a plus rien de modifié.
+      return JSON.stringify(back) === JSON.stringify(seedOf(g.id)) ? [] : [back]
+    }))
+  }, [])
+  /** À appeler avant une remise à zéro ou une suppression : rend la fonction qui remet le jeu comme il était. */
   const checkpoint = useCallback((id: string) => {
     const before = saved.find((g) => g.id === id)
     return () => setSaved((l) => {
@@ -77,5 +93,5 @@ export function useGames() {
     })
   }, [saved])
   const isSaved = useCallback((id: string) => saved.some((g) => g.id === id), [saved])
-  return { games, put, drop, patchRole, checkpoint, isSaved, persisted }
+  return { games, put, drop, patchRole, putRole, beforeMove, checkpoint, isSaved, persisted }
 }
