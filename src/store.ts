@@ -11,6 +11,8 @@ export function parseSaved(raw: string | null): Game[] {
     if (!Array.isArray(list)) return []
     return list
       .filter((g) => g && typeof g.id === 'string' && Array.isArray(g.roles) && g.roles.length)
+      // Un jeu ajouté mais jamais nommé n'a pas été gardé.
+      .filter((g) => g.origin === 'video' || g.origin === 'proposition' || String(g.name ?? '').trim())
       .map((g): Game => ({
         id: g.id,
         name: String(g.name ?? ''),
@@ -66,6 +68,14 @@ export function useGames() {
       return l.some((x) => x.id === game.id) ? l.map((x) => (x.id === game.id ? next : x)) : [next, ...l]
     })
   }, [])
+  /** À appeler avant une modification : rend la fonction qui remet le jeu exactement comme il était. */
+  const checkpoint = useCallback((id: string) => {
+    const before = saved.find((g) => g.id === id)
+    return () => setSaved((l) => {
+      if (!before) return l.filter((g) => g.id !== id)
+      return l.some((g) => g.id === id) ? l.map((g) => (g.id === id ? before : g)) : [before, ...l]
+    })
+  }, [saved])
   const isSaved = useCallback((id: string) => saved.some((g) => g.id === id), [saved])
-  return { games, put, drop, patchRole, isSaved, persisted }
+  return { games, put, drop, patchRole, checkpoint, isSaved, persisted }
 }

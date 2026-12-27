@@ -1,8 +1,9 @@
 import { AnimatePresence, motion } from 'motion/react'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
 import { AXES, cheatSentence, newId, paint, slug, zoneName, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
+import { focusSoon, holdInView } from './page'
 import { debateOf, seedOf, type Debate } from './seeds'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
@@ -17,6 +18,7 @@ export type DeckProps = {
   onClose: () => void
   onPut: (g: Game) => void
   onDrop: (g: Game) => void
+  onDropRole: (g: Game, roleId: string) => void
   onRole: (g: Game, roleId: string, patch: Partial<Role>) => void
   onAdd: (name: string) => void
 }
@@ -27,42 +29,53 @@ export function Deck(p: DeckProps) {
   const [own, setOwn] = useState(false)
   const needle = slug(q)
   const some = p.games.some((g) => p.isSaved(g.id))
-  const list = p.games.filter((g) => (!own || !some || p.isSaved(g.id)) && slug(`${g.name} ${g.roles.map((r) => r.name).join(' ')}`).includes(needle))
+  const list = p.games.filter((g) => (needle || !own || !some || p.isSaved(g.id)) && slug(`${g.name} ${g.roles.map((r) => r.name).join(' ')}`).includes(needle))
   const exact = p.games.some((g) => slug(g.name) === needle)
   const add = () => { p.onAdd(q.trim()); setQ('') }
   return (
     <>
-      <form className="find" onSubmit={(e) => { e.preventDefault(); if (needle && !exact) add(); else if (list[0]) p.onOpen(list[0].id, list[0].roles[0].id) }}>
+      <form className="find" onSubmit={(e) => { e.preventDefault(); if (list[0] && needle) p.onOpen(list[0].id, list[0].roles[0].id); else if (needle) add() }}>
         <input type="search" value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Chercher ou ajouter un jeu" aria-label="Chercher ou ajouter un jeu" />
-        {needle && !exact ? <button type="submit" className="solid">Ajouter ce jeu</button>
-          : some && <button type="button" aria-pressed={own} onClick={() => setOwn(!own)}>Mes dosages</button>}
+        {some && !needle && <button type="button" aria-pressed={own} onClick={() => setOwn(!own)}>Mes dosages</button>}
       </form>
       <ul className="deck">
         {list.map((g) => <Strip key={g.id} g={g} {...p} />)}
       </ul>
-      {!list.length && <p className="quiet">Aucun jeu ne correspond.</p>}
+      {needle && !exact && (
+        <div className="add">
+          <p>{list.length ? 'Pas dans la liste ?' : 'Ce jeu n’est pas encore classé.'}</p>
+          <button type="button" className={list.length ? undefined : 'solid'} onClick={add}>Ajouter « {q.trim()} »</button>
+        </div>
+      )}
     </>
   )
+}
+
+/** Un avis ou un argument ne change pas la place du jeu. */
+const movedFromSeed = (g: Game) => {
+  const seed = seedOf(g.id)
+  const shape = (x: Game) => JSON.stringify(x.roles.map((r) => [r.name, r.micro, r.macro, r.meso]))
+  return !!seed && shape(seed) !== shape(g)
 }
 
 function Strip({ g, ...p }: DeckProps & { g: Game }) {
   const isOpen = p.open?.id === g.id
   const li = useRef<HTMLLIElement>(null)
-  // Ouvert depuis le schéma, le jeu doit être visible dans la liste.
-  useEffect(() => {
-    if (!isOpen || !li.current) return
-    const top = li.current.getBoundingClientRect().top
-    if (top < 0 || top > innerHeight - 160) li.current.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+  const arrived = useRef(false)
+  useLayoutEffect(() => {
+    // Le jeu déjà ouvert à l'arrivée ne fait pas défiler la page.
+    if (!arrived.current) { arrived.current = true; if (isOpen && !scrollY) return }
+    if (isOpen) return holdInView(li.current!)
   }, [isOpen])
   return (
-    <li className="strip" data-open={isOpen || undefined} ref={li}>
-      <button type="button" className="name" aria-expanded={isOpen} onClick={() => (isOpen ? p.onClose() : p.onOpen(g.id, g.roles[0].id))}>
+    <li className="strip" data-open={isOpen || undefined} data-game={g.id} ref={li}>
+      <h2><button type="button" className="name" aria-expanded={isOpen} onClick={() => (isOpen ? p.onClose() : p.onOpen(g.id, g.roles[0].id))}>
         <span title={g.name}>{g.name || 'Sans nom'}</span>
-        <small>{g.origin !== 'perso' && p.isSaved(g.id) ? 'Modifié par toi' : ORIGIN[g.origin]}</small>
-      </button>
+        <small>{movedFromSeed(g) ? 'Modifié par toi' : ORIGIN[g.origin]}</small>
+      </button></h2>
       <div className="band">
         {g.roles.map((r) => (
-          <button key={r.id} type="button" className="swatch" aria-pressed={isOpen && r.id === p.roleId} style={paint(r)} onClick={() => p.onOpen(g.id, r.id)}>
+          <button key={r.id} type="button" className="swatch" aria-label={`${g.name || 'Sans nom'}, ${r.name || zoneName(r)}`} aria-pressed={isOpen && r.id === p.roleId} style={paint(r)} onClick={() => p.onOpen(g.id, r.id)}>
             <span>{r.name || zoneName(r)}</span>
           </button>
         ))}
@@ -99,36 +112,43 @@ function Editor({ g, ...p }: DeckProps & { g: Game }) {
     p.onOpen(g.id, first ? role.id : id)
     setFocusRole(true)
   }
-  const removeRole = () => {
-    const rest = g.roles.filter((r) => r.id !== role.id)
-    p.onPut({ ...g, roles: rest })
-    p.onOpen(g.id, rest[0].id)
-  }
+  const mine = g.origin === 'perso'
+  const roleName = split && <label>Rôle, poste ou mode<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>
   return (
     <div className="editor">
-      <div className="verdict">
-        <strong>{zoneName(role)}</strong>
-        <p>{cheatSentence(role, split ? 'rôle' : 'jeu')}</p>
-      </div>
-      <Dosers rates={role} model={model} onChange={patch} />
-      {(g.origin === 'perso' || split) && (
+      {mine && (
         <div className="names">
-          {g.origin === 'perso' && <label>Nom du jeu<input ref={nameInput} value={g.name} maxLength={80} onChange={(e) => p.onPut({ ...g, name: e.target.value })} /></label>}
-          {split && <label>Rôle, poste ou mode<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}
+          <label>Nom du jeu<input ref={nameInput} value={g.name} maxLength={80} placeholder="Sans nom, il ne sera pas gardé" onChange={(e) => p.onPut({ ...g, name: e.target.value })} /></label>
+          {roleName}
         </div>
       )}
+      <div className="verdict">
+        <div>
+          <strong>{zoneName(role)}</strong>
+          <p>{cheatSentence(role, split ? 'rôle' : 'jeu')}</p>
+        </div>
+        <button type="button" className="close" aria-label={`Fermer ${g.name || 'ce jeu'}`} onClick={() => { p.onClose(); focusSoon(`[data-game="${g.id}"] .name`) }}>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5 19 19M19 5 5 19" /></svg>
+        </button>
+      </div>
+      <Dosers rates={role} model={model} onChange={patch} />
       <div className="line" role="group" aria-label="Ton avis">
         {TASTES.map(([v, t]) => <button key={v} type="button" aria-pressed={role.taste === v} onClick={() => patch({ taste: role.taste === v ? 0 : v })}>{t}</button>)}
       </div>
-      <label className="why">Pourquoi cette place
-        <textarea value={role.why} maxLength={1000} rows={2} onChange={(e) => patch({ why: e.target.value })} />
-      </label>
+      <div className="why">
+        <label>Ton argument pour cette place
+          <textarea value={role.why} maxLength={1000} rows={2} onChange={(e) => patch({ why: e.target.value })} />
+        </label>
+        <div className="line"><button type="button" aria-pressed={role.debated} onClick={() => patch({ debated: !role.debated })}>À débattre</button></div>
+      </div>
       {debate && <Arguments key={role.id} d={debate} />}
-      <div className="line">
-        <button type="button" aria-pressed={role.debated} onClick={() => patch({ debated: !role.debated })}>À débattre</button>
-        <button type="button" onClick={addRole}>{split ? 'Ajouter un rôle' : 'Diviser par rôle'}</button>
-        {g.roles.length > 1 && <button type="button" onClick={removeRole}>Retirer ce rôle</button>}
-        {p.isSaved(g.id) && <button type="button" onClick={() => p.onDrop(g)}>{seed ? 'Revenir au départ' : 'Supprimer ce jeu'}</button>}
+      <div className="manage">
+        {!mine && roleName}
+        <div className="line">
+          <button type="button" onClick={addRole}>{split ? 'Ajouter un rôle' : 'Diviser par rôle'}</button>
+          {g.roles.length > 1 && <button type="button" className="plain" onClick={() => p.onDropRole(g, role.id)}>Retirer {role.name || 'ce rôle'}</button>}
+          {p.isSaved(g.id) && <button type="button" className="plain" onClick={() => p.onDrop(g)}>{seed ? 'Remettre tout le jeu au départ' : 'Supprimer ce jeu'}</button>}
+        </div>
       </div>
     </div>
   )
@@ -148,7 +168,7 @@ function Arguments({ d }: { d: Debate }) {
               const x = d.axes[a.id]
               return (
                 <motion.section key={a.id} {...enterRow(i)}>
-                  <h4>{a.label}, {x.retenu} retenu</h4>
+                  <h3>{a.label}, {x.retenu} retenu</h3>
                   <p><b>Pour, {x.pour.score}.</b> {x.pour.argument}</p>
                   <p><b>Contre, {x.contre.score}.</b> {x.contre.argument}</p>
                 </motion.section>

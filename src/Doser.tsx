@@ -1,6 +1,6 @@
 import { animate } from 'motion'
-import { useRef, type CSSProperties } from 'react'
-import { AXES, inkCss, type Rates } from './model'
+import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
+import { AXES, clampRate, inkCss, type Rates } from './model'
 import { reduced, rubber } from './motion'
 
 type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void }
@@ -31,32 +31,75 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
     if (reduced()) return stretch(0, side)
     animate(from, 0, { type: 'spring', stiffness: 420, damping: 18, onUpdate: (v) => { if (track.current) stretch(v, side) } })
   }
+  /** Geste en cours. Au doigt, il ne commence qu'après un mouvement horizontal : défiler la page ne change pas le taux. */
+  const hold = useRef<{ x: number; before: number; live: boolean } | null>(null)
+  const range = useRef<HTMLInputElement>(null)
+  const [typed, setTyped] = useState<string | null>(null)
+
+  const follow = (x: number) => {
+    // Mesuré sur la barre, pas sur la piste, qui est en train de s'étirer.
+    const b = track.current!.parentElement!.getBoundingClientRect()
+    const v = clampRate(((x - b.left) / b.width) * 100)
+    if (v !== value) onChange(v)
+    if (reduced()) return
+    if (x > b.right) stretch(rubber(x - b.right, 24), 'left')
+    else if (x < b.left) stretch(rubber(b.left - x, 24), 'right')
+    else if (pull.current) stretch(0, 'left')
+  }
+  const down = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button || (e.target as Element).closest('.exact')) return
+    hold.current = { x: e.clientX, before: value, live: e.pointerType !== 'touch' }
+    if (!hold.current.live) return
+    e.preventDefault()
+    e.currentTarget.setPointerCapture(e.pointerId)
+    range.current!.focus({ preventScroll: true })
+    follow(e.clientX)
+  }
+  const move = (e: PointerEvent<HTMLDivElement>) => {
+    const h = hold.current
+    if (!h) return
+    if (!h.live) {
+      if (Math.abs(e.clientX - h.x) < 8) return
+      h.live = true
+      e.currentTarget.setPointerCapture(e.pointerId)
+    }
+    follow(e.clientX)
+  }
+  const up = (e: PointerEvent<HTMLDivElement>) => {
+    if (hold.current && !hold.current.live) follow(e.clientX)
+    hold.current = null
+    release()
+  }
+  const cancel = () => {
+    if (hold.current?.live) onChange(hold.current.before)
+    hold.current = null
+    release()
+  }
   return (
     <div className="doser" style={{ '--ink': ink, '--v': value } as CSSProperties}>
-      <div className="bar">
-        <span className="track" ref={track}><span className="fill" /></span>
+      <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
+        <span className="track" ref={track}><span className="fill" /><span className="edge" /></span>
         <span className="word" aria-hidden="true">{label}</span>
         <output aria-hidden="true">{value}</output>
         {/* Le même texte en noir, visible seulement là où l’encre passe dessous. */}
         <span className="inked" aria-hidden="true"><span className="word">{label}</span><output>{value}</output></span>
         {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
+        <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => onChange(+e.target.value)} />
         <input
-          type="range"
-          min={0}
-          max={100}
-          value={value}
-          aria-label={`${label}. ${hint}`}
-          onChange={(e) => onChange(+e.target.value)}
-          onPointerMove={(e) => {
-            if (!e.buttons || reduced()) return
-            // Mesuré sur le parent : la piste elle-même est en train de s'étirer.
-            const b = track.current!.parentElement!.getBoundingClientRect()
-            if (e.clientX > b.right) stretch(rubber(e.clientX - b.right, 24), 'left')
-            else if (e.clientX < b.left) stretch(rubber(b.left - e.clientX, 24), 'right')
-            else if (pull.current) stretch(0, 'left')
+          className="exact"
+          inputMode="numeric"
+          tabIndex={-1}
+          aria-label={`${label}, valeur exacte`}
+          title="Écrire une valeur"
+          value={typed ?? value}
+          onFocus={(e) => { setTyped(String(value)); e.target.select() }}
+          onBlur={() => setTyped(null)}
+          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur() }}
+          onChange={(e) => {
+            const t = e.target.value.replace(/\D/g, '').slice(0, 3)
+            setTyped(t)
+            if (t) onChange(clampRate(+t))
           }}
-          onPointerUp={release}
-          onPointerCancel={release}
         />
       </div>
       <p>{hint}</p>

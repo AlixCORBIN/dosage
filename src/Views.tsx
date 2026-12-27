@@ -3,7 +3,7 @@ import { entries, fullName, paint, playerRates, suggest, zoneKey, zoneName, type
 import { enterRow } from './motion'
 import { CONTESTED, START, seedOf } from './seeds'
 
-type Go = (gameId: string, roleId: string) => void
+type Go = (gameId: string, roleId: string, focus?: string) => void
 
 const Sample = ({ rates, who }: { rates: Rates; who: string }) => <span className="sample" style={paint(rates)}><b>{zoneName(rates)}</b>{who}</span>
 
@@ -24,15 +24,15 @@ export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
             {e.model && (e.differs || paint(e.model).background !== paint(e.role).background) && <Sample rates={e.model} who="Départ" />}
           </div>
           <p>{e.role.why || 'Pas encore d’argument.'}</p>
-          <button type="button" onClick={() => onGo(e.game.id, e.role.id)}>{e.role.why ? 'Revoir la place' : 'Écrire un argument'}</button>
+          <button type="button" onClick={() => onGo(e.game.id, e.role.id, '.strip[data-open] textarea')}>{e.role.why ? 'Revoir ton argument' : 'Écrire un argument'}</button>
         </article>
       ))}
       <h2 className="second">Contre la vidéo</h2>
-      <p>Le débat de départ a sorti ces jeux de la zone donnée par Cam.</p>
+      <p>Le classement vient d’une vidéo de Cam. Pour ces jeux, les taux de départ ne suivent pas ce qui y est dit.</p>
       {CONTESTED.map((c) => (
         <article key={`${c.gameId}:${c.roleId}`}>
           <h3>{c.name}</h3>
-          <p>Vidéo : <b>{c.videoZone}</b>. Débat : <b>{zoneName(c.rates)}</b>.</p>
+          {c.videoZone && c.videoZone !== zoneName(c.rates) ? <p>Vidéo : <b>{c.videoZone}</b>. Ici : <b>{zoneName(c.rates)}</b>.</p> : <p>Ici : <b>{zoneName(c.rates)}</b>.</p>}
           <p>{c.verdict}</p>
           <button type="button" onClick={() => onGo(c.gameId, c.roleId)}>Ouvrir {c.name}</button>
         </article>

@@ -205,8 +205,9 @@ export function playerRates(liked: Role[]): Rates {
 /** Note les rôles sans avis selon la proximité de leurs taux avec ceux déjà notés. */
 export function suggest(all: Entry[]) {
   const rated = all.filter((e) => e.role.taste !== 0 && zoneKey(e.role))
+  const known = new Set(rated.map((e) => e.game.id))
   return all
-    .filter((e) => e.role.taste === 0 && zoneKey(e.role))
+    .filter((e) => !known.has(e.game.id) && zoneKey(e.role))
     .map((e) => {
       let sum = 0
       let weight = 0
