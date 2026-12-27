@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
-import { AXES, cheatSentence, css, mix, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
+import { AXES, cheatSentence, css, mix, newId, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
 import { debateOf, seedOf, type Debate } from './seeds'
 
@@ -94,7 +94,7 @@ function Editor({ g, ...p }: DeckProps & { g: Game }) {
   useEffect(() => { if (focusRole) { roleInput.current?.focus(); setFocusRole(false) } }, [focusRole, role.id])
   const patch = (x: Partial<Role>) => p.onRole(g, role.id, x)
   const addRole = () => {
-    const id = `r${crypto.randomUUID().slice(0, 8)}`
+    const id = `r${newId().slice(0, 8)}`
     const first = g.roles.length === 1 && !g.roles[0].name
     // Premier découpage : le jeu entier devient le premier rôle, à nommer.
     if (first) p.onPut({ ...g, roles: [{ ...role, name: 'Rôle 1' }, { ...role, id, name: 'Rôle 2', taste: 0, why: '', debated: false }] })

@@ -2,7 +2,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Deck } from './Deck'
 import { GameMap } from './GameMap'
-import { fullName, zoneName, type Game, type Point, type Rates } from './model'
+import { fullName, newId, zoneName, type Game, type Point, type Rates } from './model'
 import { ENTER, EXIT, SLIDE } from './motion'
 import { START } from './seeds'
 import { useGames } from './store'
@@ -37,7 +37,7 @@ export function App() {
     if (view !== 'jeux') location.hash = 'jeux'
   }
   const create = (name: string, rates: Rates, at?: Point) => {
-    const g: Game = { id: crypto.randomUUID(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false, at }] }
+    const g: Game = { id: newId(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false, at }] }
     put(g)
     pick(g.id, 'r0')
   }
