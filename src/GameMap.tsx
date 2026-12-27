@@ -1,15 +1,14 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { Halftone } from './Halftone'
-import { SIZE, cheatSentence, clampRate, fullName, inside, nearestInside, pickRates, ratesAt, spread, zoneKey, zoneName, type Entry, type Game, type Point, type Rates } from './model'
+import { SIZE, cheatSentence, fullName, inside, nearestInside, pickRates, ratesAt, ratesFrom, spread, zoneKey, zoneName, type Entry, type Game, type Point, type Rates } from './model'
 import { rubber } from './motion'
-import { Token } from './Token'
+import { Sets } from './Sets'
+import { Token, type Side } from './Token'
 
 type Props = {
   games: Game[]
   open: Game | null
   roleId: string | null
   onOpen: (gameId: string, roleId: string) => void
-  onClose: () => void
   onRates: (e: Entry, patch: Rates & { at: Point }) => void
   /** Début d'un geste : rend la fonction qui l'annule. */
   onGrab: (e: Entry) => () => void
@@ -20,27 +19,23 @@ type Props = {
   onCreate: (rates: Rates, at: Point) => void
 }
 
-const LABELS: { text: string; at: Point; axis?: 'micro' | 'macro' | 'meso'; cheat?: string }[] = [
-  { text: 'Micro', at: [112, 48], axis: 'micro', cheat: 'aimbot' },
-  { text: 'Macro', at: [568, 48], axis: 'macro', cheat: 'IA parfaite' },
-  { text: 'Méso', at: [340, 618], axis: 'meso', cheat: 'wallhack' },
-  { text: 'Mi-acro', at: [340, 62] },
-  { text: 'Mi-so', at: [92, 440] },
-  { text: 'Ma-so', at: [588, 440] },
-]
-const code = (e: Entry) => {
-  const s = e.role.name || e.game.name || '?'
-  const words = s.replace(/\(.*?\)/g, '').split(/[\s-]+/).filter(Boolean)
-  return words.length > 1 && !e.role.name ? words.map((w) => (/^\d+$/.test(w) ? w : w[0])).join('').slice(0, 3).toUpperCase() : /^\d+$/.test(s) ? s.slice(0, 4) : s.slice(0, 3)
-}
+/** Largeur approchée d'un nom, en pixels. */
+const wide = (s: string) => s.length * 7 + 6
+type Box = readonly [number, number, number, number]
+const boxFor = (side: Side, [x, y]: Point, r: number, w: number): Box =>
+  side === 'right' ? [x + r + 3, y - 9, x + r + 3 + w, y + 9]
+  : side === 'left' ? [x - r - 3 - w, y - 9, x - r - 3, y + 9]
+  : side === 'bottom' ? [x - w / 2, y + r + 1, x + w / 2, y + r + 19]
+  : [x - w / 2, y - r - 19, x + w / 2, y - r - 1]
+const hits = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 const key = (e: Entry) => `${e.game.id}:${e.role.id}`
 
-export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates, onMoved, onCreate, onHint }: Props) {
+export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved, onCreate, onHint }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const hinted = useRef('')
-  const grab = useRef<{ entry: Entry; rates: Rates; back: () => void; start: Point; moved: boolean } | null>(null)
+  const grab = useRef<{ entry: Entry; from: { at: Point; rates: Rates }; rates: Rates; back: () => void; start: Point; moved: boolean } | null>(null)
   const swallow = useRef(false)
-  const nudged = useRef<{ key: string; back: () => void; timer: number } | null>(null)
+  const nudged = useRef<{ key: string; from: { at: Point; rates: Rates }; back: () => void; timer: number } | null>(null)
   const [stop, setStop] = useState('')
   const [drag, setDrag] = useState<{ key: string; at: Point } | null>(null)
   const [width, setWidth] = useState<number>(SIZE[0])
@@ -60,11 +55,32 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
       .filter((g) => g.id !== open?.id && g.roles.length === 1)
       .flatMap((game) => game.roles.map((role) => ({ game, role })))
     return spread([
-      ...mine.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: room(46, 36), kind: 'role' as const })),
-      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: open ? 18 : room(38, Math.min(30, width * 0.09)), kind: open ? ('dot' as const) : ('game' as const) })),
+      ...mine.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: room(32, 28), kind: 'role' as const })),
+      ...rest.map((entry) => ({ entry, rates: pickRates(entry.role), rest: entry.role.at, room: room(open ? 16 : 22, 16), kind: open ? ('dot' as const) : ('game' as const) })),
     ])
   // Pendant un geste, les autres jetons ne bougent pas : inutile de tout replacer à chaque image.
   }, [dragging ? null : games, open?.id, width])
+
+  /** Un nom n'est écrit que s'il ne recouvre ni un jeton, ni un autre nom. Ceux du jeu ouvert le sont toujours, sauf sur téléphone. */
+  const sides = useMemo(() => {
+    const k = width / SIZE[0]
+    const px = layout.map((i): Point => [i.at[0] * k, i.at[1] * k])
+    const now = (e: Entry) => e.role.id === roleId && e.game.id === open?.id
+    const size = (i: (typeof layout)[number]) => (now(i.entry) ? 17 : i.kind === 'role' ? 11 : 7)
+    const taken: Box[] = px.map(([x, y], n) => { const r = size(layout[n]) + 1; return [x - r, y - r, x + r, y + r] })
+    return new Map(layout.map((i, n) => ({ i, n })).sort((a, b) => Number(now(a.i.entry)) - Number(now(b.i.entry))).flatMap(({ i, n }): [string, Side][] => {
+      if (i.kind === 'dot') return []
+      const w = wide(i.kind === 'role' ? i.entry.role.name || i.entry.game.name : fullName(i.entry))
+      const tries = (['right', 'left', 'bottom', 'top'] as const).map((side) => {
+        const box = boxFor(side, px[n], size(i), w)
+        const out = box[0] < -8 || box[2] > width + 8
+        return { side, box, bad: taken.reduce((s, t, m) => s + (m !== n && hits(box, t) ? (layout[m]?.kind === 'dot' ? 0.2 : 1) : 0), out ? 9 : 0) }
+      }).sort((a, b) => a.bad - b.bad)
+      if (tries[0].bad >= 1 && !(i.kind === 'role' && (now(i.entry) || width > 450))) return []
+      taken.push(tries[0].box)
+      return [[key(i.entry), tries[0].side]]
+    }))
+  }, [layout, width, roleId])
   const items = layout.map((i) => {
     const k = key(i.entry)
     if (drag?.key !== k) return { ...i, key: k }
@@ -80,7 +96,8 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
     swallow.current = false
     // Au doigt, seul le jeu ouvert se déplace : faire défiler la page ne doit rien changer.
     if (e.button || (e.pointerType === 'touch' && entry.game.id !== open?.id)) return
-    grab.current = { entry, rates: pickRates(entry.role), back: onGrab(entry), start: toMap(e), moved: false }
+    const rates = pickRates(entry.role)
+    grab.current = { entry, from: { at: items.find((i) => i.key === key(entry))!.at, rates }, rates, back: onGrab(entry), start: toMap(e), moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
@@ -94,11 +111,13 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
       g.moved = true
       onOpen(g.entry.game.id, g.entry.role.id)
     }
-    const edge = nearestInside(p)
-    const over = Math.hypot(p[0] - edge[0], p[1] - edge[1])
+    // Le jeton garde sa place sous le doigt, même attrapé par le bord.
+    const q: Point = [p[0] + g.from.at[0] - g.start[0], p[1] + g.from.at[1] - g.start[1]]
+    const edge = nearestInside(q)
+    const over = Math.hypot(q[0] - edge[0], q[1] - edge[1])
     const k = over ? rubber(over) / over : 0
-    setDrag({ key: key(g.entry), at: [edge[0] + (p[0] - edge[0]) * k, edge[1] + (p[1] - edge[1]) * k] })
-    g.rates = ratesAt(edge)
+    setDrag({ key: key(g.entry), at: [edge[0] + (q[0] - edge[0]) * k, edge[1] + (q[1] - edge[1]) * k] })
+    g.rates = ratesFrom(g.from, edge)
     onRates(g.entry, { ...g.rates, at: edge })
   }
   const up = () => {
@@ -136,27 +155,22 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
     const step = e.shiftKey ? 24 : 6
     onOpen(entry.game.id, entry.role.id)
     const at = nearestInside([here.at[0] + d[0] * step, here.at[1] + d[1] * step])
-    const back = nudged.current?.key === here.key ? nudged.current.back : onGrab(entry)
+    const run = nudged.current?.key === here.key ? nudged.current : null
+    const from = run?.from ?? { at: here.at, rates: here.rates }
+    const back = run?.back ?? onGrab(entry)
+    const rates = ratesFrom(from, at)
     clearTimeout(nudged.current?.timer)
     // Une série d'appuis compte pour un seul déplacement, annoncé et annulable à la fin.
-    nudged.current = { key: here.key, back, timer: window.setTimeout(() => { nudged.current = null; onMoved(entry, ratesAt(at), back) }, 600) }
-    onRates(entry, { ...ratesAt(at), at })
+    nudged.current = { key: here.key, from, back, timer: window.setTimeout(() => { nudged.current = null; onMoved(entry, rates, back) }, 600) }
+    onRates(entry, { ...rates, at })
   }
 
-  const active = open?.roles.find((r) => r.id === roleId) ?? null
   const shape = items.filter((i) => i.kind === 'role')
   const mid = shape.reduce((s, i) => [s[0] + i.at[0] / shape.length, s[1] + i.at[1] / shape.length], [0, 0])
   const ring = [...shape].sort((a, b) => Math.atan2(a.at[1] - mid[1], a.at[0] - mid[0]) - Math.atan2(b.at[1] - mid[1], b.at[0] - mid[0]))
 
   // Un seul arrêt de tabulation pour tout le schéma.
   const tabStop = (items.find((i) => i.kind === 'role' && i.entry.role.id === roleId) ?? items.find((i) => i.key === stop) ?? items[0])?.key
-
-  // L'étiquette va vers l'extérieur du groupe, sauf si un autre rôle s'y trouve déjà.
-  const sideFor = (at: Point): 'left' | 'right' => {
-    const out = at[0] < mid[0] ? -1 : 1
-    const taken = (s: number) => shape.some(({ at: o }) => o !== at && Math.abs(o[1] - at[1]) < 32 && (o[0] - at[0]) * s > 0 && (o[0] - at[0]) * s < 110)
-    return (taken(out) && !taken(-out) ? -out : out) < 0 ? 'left' : 'right'
-  }
 
   return (
     <div
@@ -178,48 +192,33 @@ export function GameMap({ games, open, roleId, onOpen, onClose, onGrab, onRates,
       onClick={(e) => {
         if ((e.target as Element).closest('.token')) return
         const p = toMap(e)
-        if (open) {
-          // Au doigt, les petits repères sont trop serrés pour être visés : on ouvre le plus proche.
+        // Au doigt, les jetons sont trop serrés pour être visés un par un : on ouvre le plus proche.
+        if (matchMedia('(pointer: coarse), (max-width: 719px)').matches) {
           const near = items
-            .filter((i) => i.kind === 'dot')
+            .filter((i) => i.kind !== 'role')
             .map((i) => ({ i, d: (Math.hypot(i.at[0] - p[0], i.at[1] - p[1]) * width) / SIZE[0] }))
             .sort((a, b) => a.d - b.d)[0]
-          if (near && near.d < 22 && matchMedia('(max-width: 1080px)').matches) return onOpen(near.i.entry.game.id, near.i.entry.role.id)
+          if (near && near.d < 22) return onOpen(near.i.entry.game.id, near.i.entry.role.id)
         }
-        if (!inside(p)) return onClose()
         // Jeu ouvert, un clic dans le vide ne change rien : on déplace en glissant.
-        if (open) return
+        if (open || !inside(p)) return
         hinted.current = ''
         onHint(null)
         onCreate(ratesAt(p), p)
       }}
     >
-      <Halftone />
-      <svg viewBox={`0 0 ${SIZE[0]} ${SIZE[1]}`} aria-hidden="true">
-        {LABELS.map((l) => {
-          const w = l.axis && active ? 75 + active[l.axis] * 0.75 : 100
-          return (
-            <text key={l.text} x={l.at[0]} y={l.at[1]} className={l.axis ? 'set' : 'cross'} style={l.axis ? { fontStretch: `${clampRate(w) === w ? w : Math.min(150, w)}%` } : undefined}>
-              {l.text}
-            </text>
-          )
-        })}
-        {LABELS.map((l) => l.cheat && <text key={l.cheat} x={l.at[0]} y={l.at[1] + 24} className="cheat">{l.cheat}</text>)}
-        {ring.length > 1 && !drag && <polygon key={open?.id} className="web" points={ring.map((i) => i.at.join(',')).join(' ')} />}
-      </svg>
+      <Sets>{ring.length > 1 && !drag && <polygon key={open?.id} className="web" points={ring.map((i) => i.at.join(',')).join(' ')} />}</Sets>
       {items.map((i) => (
         <Token
           key={i.key}
           data-key={i.key}
           tabIndex={i.key === tabStop ? 0 : -1}
           at={i.at}
-          rates={i.rates}
           kind={i.kind}
           held={drag?.key === i.key}
           current={i.kind === 'role' && i.entry.role.id === roleId}
           label={i.kind === 'role' ? i.entry.role.name || i.entry.game.name || 'Sans nom' : fullName(i.entry) || 'Sans nom'}
-          code={code(i.entry)}
-          side={i.kind === 'role' && shape.length > 1 ? sideFor(i.at) : undefined}
+          side={sides.get(i.key)}
           title={`${zoneName(i.rates)}. ${cheatSentence(i.rates, i.entry.role.name ? 'rôle' : 'jeu')}`}
           onPointerDown={down(i.entry)}
           onPointerMove={move}

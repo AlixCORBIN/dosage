@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react'
 
 export type Theme = 'dark' | 'light'
 const KEY = 'dosage.theme'
-const BAR = { dark: '#1b1b1b', light: '#ffffff' }
+const BAR = { dark: '#172620', light: '#eaf0ea' }
 const listeners = new Set<() => void>()
 
 let theme: Theme = 'dark'

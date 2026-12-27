@@ -1,21 +1,21 @@
 import { animate } from 'motion'
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
-import { SIZE, paint, type Point, type Rates } from './model'
+import { SIZE, type Point } from './model'
 import { MOVE, STRETCH, reduced } from './motion'
 
+export type Side = 'left' | 'right' | 'top' | 'bottom'
 type Props = Omit<ComponentProps<'button'>, 'ref'> & {
   at: Point
-  rates: Rates
   held: boolean
   kind: 'role' | 'game' | 'dot'
   label: string
-  code: string
   current: boolean
-  side?: 'left' | 'right'
+  /** Côté du nom. Sans place libre, il n'apparaît qu'au survol. */
+  side?: Side
 }
 
 /** Un jeton suit le doigt quand on le tient, sinon il rejoint sa place en courbe en s'étirant. */
-export function Token({ at, rates, held, kind, label, code, current, side, ...rest }: Props) {
+export function Token({ at, held, kind, label, current, side, ...rest }: Props) {
   const el = useRef<HTMLButtonElement>(null)
   const disc = useRef<HTMLSpanElement>(null)
   const pos = useRef<Point>(at)
@@ -48,12 +48,9 @@ export function Token({ at, rates, held, kind, label, code, current, side, ...re
     return () => run.stop()
   }, [x, y, held])
 
-  const { background, color } = paint(rates)
   return (
     <button ref={el} type="button" className={`token ${kind}`} data-side={side} data-held={held || undefined} aria-current={current || undefined} aria-label={label} {...rest}>
-      <span className="disc" ref={disc} style={{ background }} />
-      {/* À côté du disque, pas dedans : le disque s'étire, le texte jamais. */}
-      {kind === 'game' && <span className="code" style={{ color }}>{code}</span>}
+      <span className="disc" ref={disc} />
       <span className="tag" aria-hidden="true">{label}</span>
     </button>
   )

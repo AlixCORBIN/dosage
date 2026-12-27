@@ -1,16 +1,16 @@
 import { animate } from 'motion'
 import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
-import { AXES, clampRate, inkCss, type Rates } from './model'
+import { AXES, clampRate, type Rates } from './model'
 import { reduced, rubber } from './motion'
 
 type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void; onGrab: () => () => void; onSettled: (back: () => void) => void }
 
-/** Trois taux. Le mot s'élargit avec sa valeur ; tirer au-delà du bord étire la barre, jamais le texte. */
+/** Trois taux. Tirer au-delà du bord étire la piste, comme un élastique. */
 export function Dosers({ rates, model, onChange, onGrab, onSettled }: Props) {
   return (
     <div className="dosers">
       {AXES.map((a) => (
-        <Doser key={a.id} label={a.label} hint={a.hint} ink={inkCss(a.id)} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} onGrab={onGrab} onSettled={onSettled} />
+        <Doser key={a.id} label={a.label} hint={a.hint} ink={`var(--${a.id})`} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} onGrab={onGrab} onSettled={onSettled} />
       ))}
     </div>
   )
@@ -31,11 +31,21 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
     if (!from) return
     const side = track.current!.style.transformOrigin.startsWith('right') ? 'right' : 'left'
     if (reduced()) return stretch(0, side)
-    animate(from, 0, { type: 'spring', stiffness: 420, damping: 18, onUpdate: (v) => { if (track.current) stretch(v, side) } })
+    animate(from, 0, { type: 'spring', duration: 0.32, bounce: 0.4, onUpdate: (v) => { if (track.current) stretch(v, side) } })
   }
   /** Geste en cours. Au doigt, il ne commence qu'après un mouvement horizontal : défiler la page ne change pas le taux. */
   const hold = useRef<{ x: number; before: number; back: () => void; live: boolean } | null>(null)
   const range = useRef<HTMLInputElement>(null)
+  /** Une série d'appuis sur les flèches s'annule d'un coup. */
+  const run = useRef<{ back: () => void; timer: number } | null>(null)
+  const step = (v: number) => {
+    const back = run.current?.back ?? onGrab()
+    clearTimeout(run.current?.timer)
+    run.current = { back, timer: window.setTimeout(() => { run.current = null }, 600) }
+    onChange(v)
+    onSettled(back)
+  }
+  const written = useRef<() => void>(() => {})
   /** Valeur avant la saisie, rendue par Échap. */
   const first = useRef(value)
   const [typed, setTyped] = useState<string | null>(null)
@@ -83,36 +93,33 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
   }
   return (
     <div className="doser" style={{ '--ink': ink, '--v': value } as CSSProperties}>
-      <div className="row">
-        <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
-          <span className="track" ref={track}><span className="fill" /><span className="edge" /></span>
-          <span className="word" aria-hidden="true">{label}</span>
-          {/* Le même mot en noir, visible seulement là où l’encre passe dessous. */}
-          <span className="inked" aria-hidden="true"><span className="word">{label}</span></span>
-          {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
-          <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => onChange(+e.target.value)} />
-        </div>
-        <input
-          className="exact"
-          inputMode="numeric"
-          tabIndex={-1}
-          aria-label={`${label}, valeur exacte`}
-          title="Écrire une valeur"
-          value={typed ?? value}
-          onFocus={(e) => { first.current = value; setTyped(String(value)); e.target.select() }}
-          onBlur={() => setTyped(null)}
-          onKeyDown={(e) => {
-            if (e.key === 'Escape') onChange(first.current)
-            if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
-          }}
-          onChange={(e) => {
-            const t = e.target.value.replace(/\D/g, '').slice(0, 3)
-            setTyped(t)
-            if (t) onChange(clampRate(+t))
-          }}
-        />
+      <span className="word">{label}</span>
+      <span className="hint">{hint}</span>
+      <input
+        className="exact"
+        inputMode="numeric"
+        tabIndex={-1}
+        aria-label={`${label}, valeur exacte`}
+        title="Écrire une valeur"
+        value={typed ?? value}
+        onFocus={(e) => { first.current = value; written.current = onGrab(); setTyped(String(value)); e.target.select() }}
+        onBlur={() => { setTyped(null); if (value !== first.current) onSettled(written.current) }}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape') onChange(first.current)
+          if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
+        }}
+        onChange={(e) => {
+          const t = e.target.value.replace(/\D/g, '').slice(0, 3)
+          setTyped(t)
+          if (t) onChange(clampRate(+t))
+        }}
+      />
+      <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
+        <span className="track" ref={track}><span className="fill" /></span>
+        {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
+        <span className="thumb" />
+        <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => step(+e.target.value)} />
       </div>
-      <p>{hint}</p>
     </div>
   )
 }

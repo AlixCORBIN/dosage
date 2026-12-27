@@ -1,5 +1,5 @@
-import '@fontsource-variable/anybody/standard.css'
-import '@fontsource-variable/archivo/wght.css'
+import '@fontsource-variable/gabarito/index.css'
+import '@fontsource-variable/reddit-sans/index.css'
 import './styles.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'

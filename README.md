@@ -8,7 +8,7 @@ Classer les jeux vidéo, rôle par rôle, entre trois ensembles :
 
 Le modèle vient de la vidéo « Quel Type de Joueur es-tu Vraiment ? » de Cam : https://youtu.be/EtI5DT7twd8
 
-Chaque ensemble est une encre. Les trois taux d'un rôle se mélangent et lui donnent sa couleur. On règle un taux avec sa barre, ou on glisse le jeton sur le schéma comme dans un sélecteur de couleur.
+À gauche, la liste des jeux et leurs trois taux. Au milieu, le schéma. À droite, la fiche du jeu ouvert. On règle un taux avec sa barre, ou on glisse le jeton sur le schéma comme dans un sélecteur de couleur.
 
 Le site s'ouvre en mode sombre. Le bouton en haut à droite passe en clair, et le navigateur retient le choix.
 
@@ -23,13 +23,13 @@ npm install
 npm run dev
 ```
 
-`npm test` vérifie le calcul des zones, des positions et des couleurs. `npm run build` produit le site dans `dist`.
+`npm test` vérifie le calcul des zones et des positions. `npm run build` produit le site dans `dist`.
 
 ## Où sont les choses
 
-- `src/page.ts` : défilement et focus
+- `src/GameList.tsx`, `src/GameMap.tsx`, `src/Sheet.tsx` : la liste, le schéma, la fiche
 - `src/theme.ts` : mode sombre ou clair
-- `src/model.ts` : zones, couleurs, position sur le schéma, profil
+- `src/model.ts` : zones, position sur le schéma, profil
 - `src/seeds.ts` : jeux de départ
 - `src/store.ts` : enregistrement, pour l'instant dans le navigateur
 - `src/motion.ts` : règles de mouvement

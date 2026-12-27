@@ -44,41 +44,6 @@ export function cheatSentence(r: Rates, what: 'jeu' | 'rôle') {
   return `${list[0].toUpperCase()}${list.slice(1)} ${c.length > 1 ? 'casseraient' : 'casserait'} ce ${what}.`
 }
 
-/* Couleur : trois encres superposées, comme à l'impression. */
-type Rgb = readonly [number, number, number]
-type Theme = 'light' | 'dark'
-/** Une couleur par superposition possible, indexée par micro + 2 × macro + 4 × méso. */
-type Palette = readonly Rgb[]
-const multiply = (...inks: Rgb[]) => [0, 1, 2].map((i) => inks.reduce((v, c) => (v * c[i]) / 255, 255)) as unknown as Rgb
-const [YELLOW, CYAN, PINK]: Rgb[] = [[255, 217, 26], [34, 180, 240], [255, 79, 163]]
-export const PALETTES: Record<Theme, Palette> = {
-  light: [multiply(), YELLOW, CYAN, multiply(YELLOW, CYAN), PINK, multiply(YELLOW, PINK), multiply(CYAN, PINK), multiply(YELLOW, CYAN, PINK)],
-  // Sur papier noir, multiplier les encres donnerait du noir : chaque superposition a sa couleur.
-  dark: [[27, 27, 27], [222, 178, 40], [46, 140, 196], [62, 146, 70], [214, 72, 134], [214, 92, 40], [112, 92, 200], [150, 142, 130]],
-}
-export const inkOf = (axis: Axis, theme: Theme) => PALETTES[theme][1 << AXES.findIndex((a) => a.id === axis)]
-/** Part commune aux trois encres qu'on retire avant de mélanger : sans ça, tout ce qui est au centre vire au gris. */
-const GREY = 0.85
-/** Moyenne des superpositions, pondérée par la surface que chacune couvre dans la trame. */
-export function mix(rates: Rates, theme: Theme = 'light'): [number, number, number] {
-  const top = Math.max(rates.micro, rates.macro, rates.meso)
-  const grey = Math.min(rates.micro, rates.macro, rates.meso) * GREY
-  const cover = AXES.map(({ id }) => (top ? ((rates[id] - grey) * top) / (top - grey) / 100 : 0))
-  const area = (k: number) => cover.reduce((s, c, i) => s * (k & (1 << i) ? c : 1 - c), 1)
-  return [0, 1, 2].map((i) => Math.round(PALETTES[theme].reduce((s, c, k) => s + c[i] * area(k), 0))) as [number, number, number]
-}
-export const css = (c: readonly number[]) => `rgb(${c.join(' ')})`
-const luminance = (c: readonly number[]) => {
-  const [r, g, b] = c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b
-}
-/** Noir ou blanc, selon ce qui se lit le mieux. */
-export const textOn = (c: readonly number[]) => (luminance(c) > 0.179 ? '#000' : '#fff')
-const both = (f: (t: Theme) => string) => `light-dark(${f('light')}, ${f('dark')})`
-/** Fond et texte d'un échantillon ; le navigateur choisit selon le mode affiché. */
-export const paint = (r: Rates) => ({ background: both((t) => css(mix(r, t))), color: both((t) => textOn(mix(r, t))) })
-export const inkCss = (axis: Axis) => both((t) => css(inkOf(axis, t)))
-
 /* Schéma : trois cercles dans un repère de 680 par 640. */
 export const SIZE = [680, 640] as const
 export const RADIUS = 190
@@ -114,6 +79,20 @@ export function ratesAt(p: Point): Rates {
     return depth(p, a) >= 0 ? Math.max(Math.ceil(limit), clampRate(raw[a])) : Math.max(0, Math.min(Math.ceil(limit) - 1, clampRate(raw[a])))
   }
   return { micro: round('micro'), macro: round('macro'), meso: round('meso') }
+}
+/**
+ * Taux pendant un déplacement parti de `from`. Le schéma ne sait pas dire tous les taux :
+ * l'écart de départ s'efface avec la distance, pour qu'un petit geste donne un petit changement.
+ */
+export function ratesFrom(from: { at: Point; rates: Rates }, p: Point): Rates {
+  const [here, start] = [ratesAt(p), ratesAt(from.at)]
+  const zone = zoneKey(here)
+  for (let k = Math.max(0, 1 - Math.hypot(p[0] - from.at[0], p[1] - from.at[1]) / 160); k > 0.02; k *= 0.8) {
+    const mixed = (a: Axis) => clampRate(here[a] + (from.rates[a] - start[a]) * k)
+    const r = { micro: mixed('micro'), macro: mixed('macro'), meso: mixed('meso') }
+    if (zoneKey(r) === zone) return r
+  }
+  return here
 }
 export const inside = (p: Point) => AXES.some((a) => depth(p, a.id) > 0)
 
@@ -162,11 +141,9 @@ export function pointFor(r: Rates): Point {
   return best.p
 }
 
-/** Plusieurs points du schéma peuvent donner les mêmes taux : on garde celui où le jeton a été posé. */
+/** Un jeton posé à la main reste où il est, tant que ses taux n'ont pas changé de zone. */
 const restingPoint = (r: Rates, at?: Point): Point => {
-  if (!at) return pointFor(r)
-  const there = ratesAt(at)
-  return gap(there, r) < 0.5 ? at : pointFor(r)
+  return at && zoneKey(ratesAt(at)) === zoneKey(r) ? at : pointFor(r)
 }
 
 /** Écarte les jetons qui se recouvrent en les gardant dans leur zone. */
