@@ -1,0 +1,29 @@
+# Dosage
+
+Classer les jeux vidéo, rôle par rôle, entre trois ensembles :
+
+- **Micro** : l'exécution. Un aimbot casserait le jeu.
+- **Macro** : le meilleur choix. Une IA qui calcule tout casserait le jeu.
+- **Méso** : l'information, le bluff, le hasard. Un wallhack casserait le jeu.
+
+Le modèle vient de la vidéo « Quel Type de Joueur es-tu Vraiment ? » de Cam : https://youtu.be/EtI5DT7twd8
+
+Chaque ensemble est une encre. Les trois taux d'un rôle se mélangent et lui donnent sa couleur. On règle un taux avec sa barre, ou on glisse le jeton sur le schéma comme dans un sélecteur de couleur.
+
+Les zones des jeux marqués « Zone vue dans la vidéo » viennent de la vidéo. Leurs taux sont estimés, et les découpages par rôle sont des propositions à débattre.
+
+## Lancer
+
+```
+npm install
+npm run dev
+```
+
+`npm test` vérifie le calcul des zones, des positions et des couleurs. `npm run build` produit le site dans `dist`.
+
+## Où sont les choses
+
+- `src/model.ts` : zones, couleurs, position sur le schéma, profil
+- `src/seeds.ts` : jeux de départ
+- `src/store.ts` : enregistrement, pour l'instant dans le navigateur
+- `src/motion.ts` : règles de mouvement
