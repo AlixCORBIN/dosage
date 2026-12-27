@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { AXES, CENTERS, RADIUS, cheatSentence, inside, mix, nearestInside, playerRates, pointFor, ratesAt, spread, suggest, zoneKey, zoneName, entries, type Point } from './model'
+import { AXES, CENTERS, PALETTES, RADIUS, cheatSentence, inside, mix, nearestInside, playerRates, pointFor, ratesAt, spread, suggest, textOn, zoneKey, zoneName, entries, type Point } from './model'
 import initial from './data/classement-initial.json'
 import { SEEDS } from './seeds'
 import { parseSaved } from './store'
@@ -49,6 +49,13 @@ describe('zones et couleurs', () => {
   it('superpose les encres', () => {
     expect(mix({ micro: 0, macro: 0, meso: 0 })).toEqual([255, 255, 255])
     expect(mix({ micro: 100, macro: 0, meso: 0 })).toEqual([255, 217, 26])
+  })
+  it('garde les superpositions distinctes et le texte lisible dans les deux modes', () => {
+    const lum = (c: readonly number[]) => c.map((v) => ((v /= 255) <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((t, v, i) => t + v * [0.2126, 0.7152, 0.0722][i], 0)
+    for (const colors of Object.values(PALETTES)) {
+      colors.forEach((a, i) => colors.slice(i + 1).forEach((b) => expect(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])).toBeGreaterThan(60)))
+      for (const c of colors) expect(textOn(c) === '#000' ? (lum(c) + 0.05) / 0.05 : 1.05 / (lum(c) + 0.05)).toBeGreaterThan(4.5)
+    }
   })
 })
 

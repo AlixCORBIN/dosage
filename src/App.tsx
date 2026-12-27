@@ -6,6 +6,7 @@ import { fullName, newId, zoneName, type Game, type Point, type Rates } from './
 import { ENTER, EXIT, SLIDE } from './motion'
 import { START } from './seeds'
 import { useGames } from './store'
+import { setTheme, useTheme } from './theme'
 import { Debates, Profile } from './Views'
 
 type View = 'jeux' | 'debats' | 'profil'
@@ -14,6 +15,7 @@ const viewFromHash = (): View => VIEWS.find(([v]) => v === location.hash.slice(1
 
 export function App() {
   const { games, put, drop, patchRole, isSaved, persisted } = useGames()
+  const theme = useTheme()
   const [view, setView] = useState<View>(viewFromHash)
   const [sel, setSel] = useState<{ g: string; r: string } | null>(START)
   const [toast, setToast] = useState<{ id: number; text: string; undo?: () => void } | null>(null)
@@ -76,6 +78,7 @@ export function App() {
                 {v === view && <motion.span layoutId="underline" className="underline" transition={SLIDE} />}
               </a>
             ))}
+            <button type="button" className="theme" aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'} title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><span /></button>
           </nav>
           {!persisted && <p className="warn" role="alert">Le navigateur refuse l’enregistrement. Les changements seront perdus à la fermeture.</p>}
           <AnimatePresence mode="popLayout" initial={false}>

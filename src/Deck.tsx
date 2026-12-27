@@ -1,7 +1,7 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
-import { AXES, cheatSentence, css, mix, newId, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
+import { AXES, cheatSentence, newId, paint, slug, zoneName, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
 import { debateOf, seedOf, type Debate } from './seeds'
 
@@ -61,14 +61,11 @@ function Strip({ g, ...p }: DeckProps & { g: Game }) {
         <small>{g.origin !== 'perso' && p.isSaved(g.id) ? 'Modifié par toi' : ORIGIN[g.origin]}</small>
       </button>
       <div className="band">
-        {g.roles.map((r) => {
-          const c = mix(r)
-          return (
-            <button key={r.id} type="button" className="swatch" aria-pressed={isOpen && r.id === p.roleId} style={{ background: css(c), color: textOn(c) }} onClick={() => p.onOpen(g.id, r.id)}>
-              <span>{r.name || zoneName(r)}</span>
-            </button>
-          )
-        })}
+        {g.roles.map((r) => (
+          <button key={r.id} type="button" className="swatch" aria-pressed={isOpen && r.id === p.roleId} style={paint(r)} onClick={() => p.onOpen(g.id, r.id)}>
+            <span>{r.name || zoneName(r)}</span>
+          </button>
+        ))}
       </div>
       <AnimatePresence initial={false}>
         {isOpen && (

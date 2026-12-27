@@ -1,6 +1,6 @@
 import { animate } from 'motion'
 import { useLayoutEffect, useRef, type ComponentProps } from 'react'
-import { SIZE, css, mix, textOn, type Point, type Rates } from './model'
+import { SIZE, paint, type Point, type Rates } from './model'
 import { MOVE, STRETCH, reduced } from './motion'
 
 type Props = Omit<ComponentProps<'button'>, 'ref'> & {
@@ -48,12 +48,12 @@ export function Token({ at, rates, held, kind, label, code, current, side, ...re
     return () => run.stop()
   }, [x, y, held])
 
-  const color = mix(rates)
+  const { background, color } = paint(rates)
   return (
     <button ref={el} type="button" className={`token ${kind}`} data-side={side} data-held={held || undefined} aria-current={current || undefined} aria-label={label} {...rest}>
-      <span className="disc" ref={disc} style={{ background: css(color) }} />
+      <span className="disc" ref={disc} style={{ background }} />
       {/* À côté du disque, pas dedans : le disque s'étire, le texte jamais. */}
-      {kind === 'game' && <span className="code" style={{ color: textOn(color) }}>{code}</span>}
+      {kind === 'game' && <span className="code" style={{ color }}>{code}</span>}
       <span className="tag" aria-hidden="true">{label}</span>
     </button>
   )

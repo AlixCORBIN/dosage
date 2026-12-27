@@ -1,6 +1,6 @@
 import { animate } from 'motion'
 import { useRef, type CSSProperties } from 'react'
-import { AXES, INKS, css, type Rates } from './model'
+import { AXES, inkCss, type Rates } from './model'
 import { reduced, rubber } from './motion'
 
 type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void }
@@ -10,7 +10,7 @@ export function Dosers({ rates, model, onChange }: Props) {
   return (
     <div className="dosers">
       {AXES.map((a) => (
-        <Doser key={a.id} label={a.label} hint={a.hint} ink={css(INKS[a.id])} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} />
+        <Doser key={a.id} label={a.label} hint={a.hint} ink={inkCss(a.id)} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} />
       ))}
     </div>
   )
@@ -37,6 +37,8 @@ function Doser({ label, hint, ink, value, model, onChange }: { label: string; hi
         <span className="track" ref={track}><span className="fill" /></span>
         <span className="word" aria-hidden="true">{label}</span>
         <output aria-hidden="true">{value}</output>
+        {/* Le même texte en noir, visible seulement là où l’encre passe dessous. */}
+        <span className="inked" aria-hidden="true"><span className="word">{label}</span><output>{value}</output></span>
         {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
         <input
           type="range"

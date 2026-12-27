@@ -1,14 +1,11 @@
 import { motion } from 'motion/react'
-import { css, entries, fullName, mix, playerRates, suggest, textOn, zoneKey, zoneName, type Entry, type Game, type Rates } from './model'
+import { entries, fullName, paint, playerRates, suggest, zoneKey, zoneName, type Entry, type Game, type Rates } from './model'
 import { enterRow } from './motion'
 import { CONTESTED, START, seedOf } from './seeds'
 
 type Go = (gameId: string, roleId: string) => void
 
-const Sample = ({ rates, who }: { rates: Rates; who: string }) => {
-  const c = mix(rates)
-  return <span className="sample" style={{ background: css(c), color: textOn(c) }}><b>{zoneName(rates)}</b>{who}</span>
-}
+const Sample = ({ rates, who }: { rates: Rates; who: string }) => <span className="sample" style={paint(rates)}><b>{zoneName(rates)}</b>{who}</span>
 
 export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
   const list = entries(games).map((e) => {
@@ -24,7 +21,7 @@ export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
           <h3>{fullName(e)}</h3>
           <div className="duel">
             <Sample rates={e.role} who="Toi" />
-            {e.model && (e.differs || css(mix(e.model)) !== css(mix(e.role))) && <Sample rates={e.model} who="Départ" />}
+            {e.model && (e.differs || paint(e.model).background !== paint(e.role).background) && <Sample rates={e.model} who="Départ" />}
           </div>
           <p>{e.role.why || 'Pas encore d’argument.'}</p>
           <button type="button" onClick={() => onGo(e.game.id, e.role.id)}>{e.role.why ? 'Revoir la place' : 'Écrire un argument'}</button>
@@ -57,14 +54,12 @@ export function Profile({ games, onGo }: { games: Game[]; onGo: Go }) {
       </section>
     )
   const me = playerRates(liked.map((e) => e.role))
-  const c = mix(me)
   const s = suggest(all)
   const row = (e: Entry & { near: Entry }, i: number) => {
-    const k = mix(e.role)
     return (
       <motion.li key={`${e.game.id}:${e.role.id}`} {...enterRow(i)}>
         <button type="button" onClick={() => onGo(e.game.id, e.role.id)}>
-          <i style={{ background: css(k) }} />
+          <i style={{ background: paint(e.role).background }} />
           <span>{fullName(e)}<small>Proche de {fullName(e.near)}</small></span>
         </button>
       </motion.li>
@@ -74,7 +69,7 @@ export function Profile({ games, onGo }: { games: Game[]; onGo: Go }) {
   const no = s.filter((e) => e.score < -0.2).slice(-3).reverse()
   return (
     <section className="view">
-      <div className="player" style={{ background: css(c), color: textOn(c) }}>
+      <div className="player" style={paint(me)}>
         <h2>Ta couleur de joueur</h2>
         <p>Micro {me.micro}, macro {me.macro}, méso {me.meso}. Moyenne de {liked.length > 1 ? `tes ${liked.length} places aimées` : 'ta place aimée'}.</p>
       </div>
