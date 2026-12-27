@@ -6,6 +6,13 @@
   --hush: #ededed;
   --display: 'Anybody Variable', 'Archivo Variable', sans-serif;
   --text: 'Archivo Variable', 'Helvetica Neue', Arial, sans-serif;
+  /* Mouvement : jetons de la DA v2.1, les mêmes que dans motion.ts. */
+  --dur-instant: 80ms;
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in: cubic-bezier(0.7, 0, 0.84, 0);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   color-scheme: light;
 }
 * { box-sizing: border-box; min-width: 0; }
@@ -27,15 +34,16 @@ aside { grid-area: 1 / 2 / 3 / 3; padding: 24px 0 96px 8px; margin-left: -8px; o
 .map { position: relative; aspect-ratio: 680 / 640; width: min(100%, calc((100svh - 170px) * 680 / 640)); cursor: crosshair; touch-action: manipulation; }
 .map canvas, .map svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .map svg { overflow: visible; pointer-events: none; }
-.map text { font-family: var(--display); text-anchor: middle; fill: var(--key); transition: font-stretch 180ms ease-out; }
+.map text { font-family: var(--display); text-anchor: middle; fill: var(--key); transition: font-stretch var(--dur-base) var(--ease-out); }
 .set { font-size: 30px; font-weight: 900; }
 .cross { font-size: 18px; font-weight: 700; }
-.web { fill: #ffffff59; stroke: #fff; stroke-width: 3; stroke-linejoin: round; animation: appear 220ms ease-out; }
+.web { fill: #ffffff59; stroke: #fff; stroke-width: 3; stroke-linejoin: round; animation: appear var(--dur-base) var(--ease-out); }
 @keyframes appear { from { opacity: 0; } }
 
 .token { position: absolute; width: 0; height: 0; padding: 0; border: 0; background: none; cursor: grab; touch-action: none; outline: none; }
 .token[data-held] { cursor: grabbing; z-index: 6; }
-.disc { position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--key); display: grid; place-items: center; font: 700 12px/1 var(--text); transition: width 200ms ease-out, height 200ms ease-out, left 200ms ease-out, top 200ms ease-out, background 160ms ease-out; }
+.disc { position: absolute; width: var(--d); height: var(--d); left: calc(var(--d) / -2); top: calc(var(--d) / -2); border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1.5px var(--key); transition: width var(--dur-base) var(--ease-out), height var(--dur-base) var(--ease-out), left var(--dur-base) var(--ease-out), top var(--dur-base) var(--ease-out), background var(--dur-fast) var(--ease-out); }
+.code { position: absolute; left: 0; top: 0; translate: -50% -50%; font: 700 12px/1 var(--text); pointer-events: none; }
 .game { --d: 36px; }
 .dot { --d: 14px; }
 .dot .disc { border-width: 2px; }
@@ -43,8 +51,8 @@ aside { grid-area: 1 / 2 / 3 / 3; padding: 24px 0 96px 8px; margin-left: -8px; o
 .role[aria-current] { --d: 44px; z-index: 4; }
 .token:active .disc { scale: 0.97; }
 .token:focus-visible .disc { outline: 3px solid var(--key); outline-offset: 4px; }
-.tag { position: absolute; left: 0; top: calc(var(--d) / 2 + 5px); translate: -50% 0; padding: 3px 8px; border-radius: 6px; background: var(--key); color: #fff; font: 600 13px/1.25 var(--text); white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.95; transform-origin: 50% 0; transition: opacity 130ms ease-out, scale 130ms ease-out; }
-.token.role .tag, .token:hover .tag, .token:focus-visible .tag { opacity: 1; scale: 1; transition-duration: 160ms; }
+.tag { position: absolute; left: 0; top: calc(var(--d) / 2 + 5px); translate: -50% 0; padding: 3px 8px; border-radius: 6px; background: var(--key); color: #fff; font: 600 13px/1.25 var(--text); white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.95; transform-origin: 50% 0; transition: opacity calc(var(--dur-fast) * 0.8) var(--ease-in), scale calc(var(--dur-fast) * 0.8) var(--ease-in); }
+.token.role .tag, .token:hover .tag, .token:focus-visible .tag { opacity: 1; scale: 1; transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out); }
 .token:hover, .token:focus-visible { z-index: 5; }
 [data-side] .tag { top: 0; transform-origin: 0 50%; translate: calc(var(--d) / 2 + 5px) -50%; }
 [data-side='left'] .tag { left: auto; right: calc(var(--d) / 2 + 5px); translate: 0 -50%; transform-origin: 100% 50%; }
@@ -53,7 +61,7 @@ aside { grid-area: 1 / 2 / 3 / 3; padding: 24px 0 96px 8px; margin-left: -8px; o
 
 /* Boutons et champs */
 button { cursor: pointer; }
-.find button, .line button, .arguments > button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--key); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background 160ms ease-out, color 160ms ease-out, scale 120ms ease-out; }
+.find button, .line button, .arguments > button, .view button.solid, article > button, .toast button { min-height: 44px; padding: 8px 16px; border: 2px solid var(--key); border-radius: 10px; background: none; font-weight: 600; font-size: 15px; transition: background var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out); }
 .find button:hover, .line button:hover, .arguments > button:hover, article > button:hover { background: var(--hush); }
 button.solid, .find button[aria-pressed='true'], .line button[aria-pressed='true'], button.solid:hover { background: var(--key) !important; color: #fff; }
 .find button:active, .line button:active, .arguments > button:active, article > button:active, .solid:active, .toast button:active, .swatch:active, .picks button:active { scale: 0.97; }
@@ -73,11 +81,11 @@ nav a { position: relative; padding: 10px 0; color: var(--key); text-decoration:
 /* Nuancier */
 .strip { display: grid; grid-template-columns: minmax(150px, 0.8fr) minmax(0, 1.4fr); column-gap: 16px; scroll-margin-top: 16px; }
 .name { border: 0; background: none; padding: 8px 0; min-height: 56px; text-align: left; display: grid; align-content: center; }
-.name span { font: 700 18px/1.15 var(--display); font-stretch: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: font-stretch 200ms ease-out; padding-block: 1px; }
+.name span { font: 700 18px/1.15 var(--display); font-stretch: 90%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; transition: font-stretch var(--dur-fast) var(--ease-out); padding-block: 1px; }
 .name:hover span { font-stretch: 105%; }
 .name small { color: var(--soft); font-size: 13px; }
 .band { display: flex; }
-.swatch { flex: 1 1 0; border: 0; border-radius: 0; padding: 6px 8px; display: flex; align-items: end; font: 600 13px/1.1 var(--text); text-align: left; transition: background 160ms ease-out, flex-grow 200ms ease-in-out; outline-offset: -5px; }
+.swatch { flex: 1 1 0; border: 0; border-radius: 0; padding: 6px 8px; display: flex; align-items: end; font: 600 13px/1.1 var(--text); text-align: left; transition: background var(--dur-fast) var(--ease-out), flex-grow var(--dur-base) var(--ease-in-out); outline-offset: -5px; }
 .swatch:focus-visible { outline-color: currentColor; }
 .swatch span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-block: 2px; }
 .strip[data-open] { border-block: 4px solid var(--key); margin-block: 10px; }
@@ -90,13 +98,14 @@ nav a { position: relative; padding: 10px 0; color: var(--key); text-decoration:
 
 .dosers { display: grid; gap: 10px; }
 .doser p { font-size: 14px; color: var(--soft); margin-top: 3px; }
-.bar { position: relative; height: 60px; background: var(--hush); border-radius: 10px; }
+.bar { position: relative; height: 60px; }
+.track { position: absolute; inset: 0; background: var(--hush); border-radius: 10px; }
 .fill { position: absolute; inset: 0; border-radius: 10px; background: var(--ink); clip-path: inset(0 calc(100% - var(--v) * 1%) 0 0 round 10px); }
 .word { position: absolute; left: 16px; top: 50%; translate: 0 -50%; font: 900 32px/1 var(--display); font-stretch: calc(50% + var(--v) * 1%); white-space: nowrap; }
 .bar output { position: absolute; right: 16px; top: 50%; translate: 0 -50%; font: 700 22px/1 var(--text); font-variant-numeric: tabular-nums; }
 .model { position: absolute; top: 0; bottom: 0; width: 0; border-left: 3px dotted var(--key); translate: -1.5px 0; pointer-events: none; }
 .bar input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
-.bar:has(input:focus-visible) { outline: 3px solid var(--key); outline-offset: 3px; }
+.bar:has(input:focus-visible) .track { outline: 3px solid var(--key); outline-offset: 3px; }
 .names { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px; }
 .line { display: flex; flex-wrap: wrap; gap: 8px; }
 
@@ -118,7 +127,7 @@ article { border-top: 4px solid var(--key); padding: 6px 0 14px; margin-top: 10p
 .sample b { font: 800 20px/1.1 var(--display); }
 .player { width: calc(100% + 32px); min-height: 300px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
 .picks { width: 100%; }
-.picks button { width: 100%; border: 0; background: none; padding: 6px 0; min-height: 52px; display: flex; align-items: center; gap: 14px; text-align: left; font-weight: 600; transition: background 160ms ease-out, scale 120ms ease-out; }
+.picks button { width: 100%; border: 0; background: none; padding: 6px 0; min-height: 52px; display: flex; align-items: center; gap: 14px; text-align: left; font-weight: 600; transition: background var(--dur-fast) var(--ease-out), scale var(--dur-instant) var(--ease-out); }
 .picks button:hover { background: var(--hush); }
 .picks i { flex: none; width: 64px; height: 40px; }
 .picks small { display: block; font-weight: 400; font-size: 14px; color: var(--soft); }
@@ -137,7 +146,8 @@ article { border-top: 4px solid var(--key); padding: 6px 0 14px; margin-top: 10p
   .set { font-size: 36px; }
   .cross { font-size: 25px; }
   .game { --d: 27px; }
-  .game .disc { font-size: 10px; border-width: 2px; }
+  .game .disc { border-width: 2px; }
+  .code { font-size: 10px; }
   .role { --d: 26px; }
   .role[aria-current] { --d: 34px; }
   .tag { font-size: 12px; padding: 2px 6px; }

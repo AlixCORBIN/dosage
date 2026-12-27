@@ -2,7 +2,7 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
 import { AXES, cheatSentence, css, mix, slug, textOn, zoneName, type Game, type Role, type Taste } from './model'
-import { ENTER, EXIT } from './motion'
+import { ENTER, EXIT, enterRow } from './motion'
 import { debateOf, seedOf, type Debate } from './seeds'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
@@ -147,14 +147,14 @@ function Arguments({ d }: { d: Debate }) {
       <AnimatePresence initial={false}>
         {shown && (
           <motion.div className="sheet" initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1, transition: ENTER }} exit={{ height: 0, opacity: 0, transition: EXIT }}>
-            {AXES.map((a) => {
+            {AXES.map((a, i) => {
               const x = d.axes[a.id]
               return (
-                <section key={a.id}>
+                <motion.section key={a.id} {...enterRow(i)}>
                   <h4>{a.label}, {x.retenu} retenu</h4>
                   <p><b>Pour, {x.pour.score}.</b> {x.pour.argument}</p>
                   <p><b>Contre, {x.contre.score}.</b> {x.contre.argument}</p>
-                </section>
+                </motion.section>
               )
             })}
           </motion.div>

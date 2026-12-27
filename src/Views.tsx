@@ -1,4 +1,6 @@
+import { motion } from 'motion/react'
 import { css, entries, fullName, mix, playerRates, suggest, textOn, zoneKey, zoneName, type Entry, type Game, type Rates } from './model'
+import { enterRow } from './motion'
 import { CONTESTED, START, seedOf } from './seeds'
 
 type Go = (gameId: string, roleId: string) => void
@@ -57,15 +59,15 @@ export function Profile({ games, onGo }: { games: Game[]; onGo: Go }) {
   const me = playerRates(liked.map((e) => e.role))
   const c = mix(me)
   const s = suggest(all)
-  const row = (e: Entry & { near: Entry }) => {
+  const row = (e: Entry & { near: Entry }, i: number) => {
     const k = mix(e.role)
     return (
-      <li key={`${e.game.id}:${e.role.id}`}>
+      <motion.li key={`${e.game.id}:${e.role.id}`} {...enterRow(i)}>
         <button type="button" onClick={() => onGo(e.game.id, e.role.id)}>
           <i style={{ background: css(k) }} />
           <span>{fullName(e)}<small>Proche de {fullName(e.near)}</small></span>
         </button>
-      </li>
+      </motion.li>
     )
   }
   const yes = s.filter((e) => e.score >= 0.6).slice(0, 5)

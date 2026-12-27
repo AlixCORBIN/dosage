@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Deck } from './Deck'
 import { GameMap } from './GameMap'
 import { fullName, zoneName, type Game, type Point, type Rates } from './model'
-import { ENTER, EXIT } from './motion'
+import { ENTER, EXIT, SLIDE } from './motion'
 import { START } from './seeds'
 import { useGames } from './store'
 import { Debates, Profile } from './Views'
@@ -73,7 +73,7 @@ export function App() {
             {VIEWS.map(([v, t]) => (
               <a key={v} href={`#${v}`} aria-current={v === view ? 'page' : undefined}>
                 {t}
-                {v === view && <motion.span layoutId="underline" className="underline" transition={{ duration: 0.2, ease: 'easeInOut' }} />}
+                {v === view && <motion.span layoutId="underline" className="underline" transition={SLIDE} />}
               </a>
             ))}
           </nav>

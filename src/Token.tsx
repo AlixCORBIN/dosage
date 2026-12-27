@@ -51,9 +51,9 @@ export function Token({ at, rates, held, kind, label, code, current, side, ...re
   const color = mix(rates)
   return (
     <button ref={el} type="button" className={`token ${kind}`} data-side={side} data-held={held || undefined} aria-current={current || undefined} aria-label={label} {...rest}>
-      <span className="disc" ref={disc} style={{ background: css(color), color: textOn(color) }}>
-        {kind === 'game' && code}
-      </span>
+      <span className="disc" ref={disc} style={{ background: css(color) }} />
+      {/* À côté du disque, pas dedans : le disque s'étire, le texte jamais. */}
+      {kind === 'game' && <span className="code" style={{ color: textOn(color) }}>{code}</span>}
       <span className="tag" aria-hidden="true">{label}</span>
     </button>
   )
