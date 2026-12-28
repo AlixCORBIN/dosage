@@ -117,5 +117,11 @@ export const HowTo = ({ onStart }: { onStart: () => void }) => (
       </li>
     </ol>
     <button type="button" className="btn solid" onClick={onStart}>Faire mon classement</button>
+    <section className="data">
+      <h2>Tes données</h2>
+      <p>Dosage garde ton pseudo, ton classement, tes avis, tes arguments, tes messages et tes signalements. Les messages des débats sont publics. Ton classement et tes arguments aussi, sauf si tu les caches dans Profil.</p>
+      <p>Ton adresse e-mail sert seulement à te connecter et n’est jamais montrée. Discord et Google envoient aussi ton nom et ta photo : Dosage ne les utilise pas. Cette connexion est la même que sur alixcorbin.com.</p>
+      <p>Tout est sur le serveur d’Alix, derrière Cloudflare. Pas de publicité ni de mesure d’audience. Supprimer ton compte dans Profil efface ce que Dosage garde sur toi, sauf les jeux déjà acceptés dans la liste commune, qui restent sans ton nom. Ta connexion à alixcorbin.com n’est pas supprimée.</p>
+    </section>
   </div>
 )

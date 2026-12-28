@@ -55,7 +55,7 @@ export function People({ me }: { me: string | null }) {
         {list === null ? <p className="soft">Chargement…</p>
           : list === 'down' ? <p>Le serveur ne répond pas. Réessaie dans un instant.</p>
           : list.length ? <ul className="people">{list.map((p) => <li key={p.uid}><a className="btn" href={pageOf(p.handle)}>{p.handle}</a></li>)}</ul>
-          : <p className="soft">Personne d’autre n’a encore de classement visible.</p>}
+          : <p className="soft">{me ? 'Personne d’autre n’a' : 'Personne n’a'} encore de classement visible.</p>}
       </section>
     </div>
   )
