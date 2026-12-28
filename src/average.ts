@@ -2,17 +2,17 @@ import type { Db } from './api'
 import type { Game, Role } from './model'
 import { SEEDS } from './seeds'
 
-export type Mean = { games: Game[]; votes: Map<string, number>; state: 'wait' | 'live' | 'down' }
+export type Mean = { games: Game[]; votes: Map<string, number>; /** Désaccord entre les votes, à partir de trois. */ spread: Map<string, number>; state: 'wait' | 'live' | 'down' }
 export const placeKey = (game: string, role: string) => `${game}/${role}`
 
-type Row = { game_id: string; role_id: string; votes: number; micro: number | null; macro: number | null; meso: number | null }
+type Row = { game_id: string; role_id: string; votes: number; micro: number | null; macro: number | null; meso: number | null; spread: number | null }
 
 /** Les jeux communs et leur moyenne, dans l'ordre du classement de départ, puis ceux de la communauté. */
 export async function readMean(from: Db): Promise<Omit<Mean, 'state'> | null> {
   const [games, roles, rows] = await Promise.all([
     from.from('games').select('id, name').eq('status', 'common').order('created_at').order('id'),
     from.from('roles').select('game_id, id, name').eq('status', 'common').order('created_at').order('id'),
-    from.from('averages').select('game_id, role_id, votes, micro, macro, meso'),
+    from.from('averages').select('game_id, role_id, votes, micro, macro, meso, spread'),
   ])
   if (games.error || roles.error || rows.error || !games.data.length) return null
   const at = new Map((rows.data as Row[]).map((r) => [placeKey(r.game_id, r.role_id), r]))
@@ -30,5 +30,5 @@ export async function readMean(from: Db): Promise<Omit<Mean, 'state'> | null> {
       }).sort(byRank(seed?.roles)),
     }
   }).filter((g) => g.roles.length).sort(byRank(SEEDS))
-  return { games: all, votes: new Map([...at].map(([k, r]) => [k, r.votes])) }
+  return { games: all, votes: new Map([...at].map(([k, r]) => [k, r.votes])), spread: new Map([...at].flatMap(([k, r]) => (r.spread === null ? [] : [[k, r.spread] as const]))) }
 }

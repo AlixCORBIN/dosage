@@ -37,6 +37,7 @@ L'API n'accepte que l'adresse du site : en local, on voit le classement de dépa
 - `src/average.ts`, `src/mean.ts` : lecture de la moyenne
 - `src/who.ts`, `src/Invite.tsx`, `src/Account.tsx` : compte, fenêtres de connexion et de pseudo, réglages du compte
 - `src/others.ts`, `src/guest.ts`, `src/Voices.tsx` : pages des autres (`#de/pseudo`) et leurs avis sur chaque fiche
+- `src/debate.ts`, `src/Talk.tsx` : débats, signalements et modération
 - `src/ranking.ts` : ce qui est personnel, recouvrant la moyenne, et historique (Ctrl+Z)
 - `src/store.ts`, `src/sync.ts` : classement perso, et son envoi à la base, même après une coupure
 - `src/seeds.ts` : jeux de départ, montrés si la moyenne ne répond pas

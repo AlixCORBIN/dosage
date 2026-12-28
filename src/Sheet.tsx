@@ -4,6 +4,7 @@ import { Dosers } from './Doser'
 import { AXES, cheatSentence, newId, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
 import { debateOf, type Debate } from './seeds'
+import { Talk } from './Talk'
 import { Voices } from './Voices'
 import { Zone } from './Zone'
 
@@ -17,6 +18,8 @@ type Props = {
   /** Pseudo de la personne dont on lit la page. */
   guest?: string
   me: string | null
+  moderator: boolean
+  onJoin: () => void
   onReport?: (uid: string, game: string, role: string) => Promise<string>
   /** La moyenne de ce rôle, s'il est commun. */
   mean: Role | null
@@ -120,6 +123,7 @@ export function Sheet({ g, role, ...p }: Props) {
       </div>
       </>}
       {role.common && <Voices key={`${g.id}/${role.id}`} game={g.id} role={role.id} me={p.me} except={p.guest} onReport={p.onReport} />}
+      {role.common && p.votes !== null && <Talk key={`debat ${g.id}/${role.id}`} game={g.id} role={role.id} me={p.me} moderator={p.moderator} onJoin={p.onJoin} />}
       {debate && <Arguments key={role.id} d={debate} />}
       {!p.onLocked && <div className="manage">
         {split && !role.common && <label>Nom du rôle<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}

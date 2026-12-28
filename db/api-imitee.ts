@@ -15,6 +15,7 @@ export const restOver = (db: PGlite, whoIs: (token: string) => string | null) =>
   const arg = (v: unknown) => `$${args.push(v)}`
   const where = [...url.searchParams].filter(([k]) => !['select', 'order', 'on_conflict', 'columns', 'limit'].includes(k)).map(([k, v]) => {
     if (v.startsWith('eq.')) return `${name(k)}::text = ${arg(v.slice(3))}`
+    if (v === 'is.null') return `${name(k)} is null`
     if (v.startsWith('in.(')) return `${name(k)}::text = any(${arg(v.slice(4, -1).split(',').map((x) => x.replace(/^"|"$/g, '')))}::text[])`
     throw new Error(`filtre ${v}`)
   })
@@ -23,7 +24,10 @@ export const restOver = (db: PGlite, whoIs: (token: string) => string | null) =>
   const back = select ? ` returning ${select}` : ''
   const prefer = req.headers.get('prefer') ?? ''
   let q = ''
-  if (table.startsWith('rpc/')) q = `select dosage.${name(table.slice(4))}()`
+  if (table.startsWith('rpc/')) {
+    const given = Object.entries(JSON.parse((await req.text()) || '{}') as Record<string, unknown>)
+    q = `select dosage.${name(table.slice(4))}(${given.map(([k, v]) => `${name(k)} => ${arg(v)}`)})`
+  }
   else if (req.method === 'GET') {
     const order = url.searchParams.get('order')?.split(',').map((o) => `${name(o.split('.')[0])}${o.includes('.desc') ? ' desc' : ''}`).join(', ')
     q = `select ${select} from dosage.${name(table)}${filter}${order ? ` order by ${order}` : ''}${url.searchParams.has('limit') ? ` limit ${Number(url.searchParams.get('limit'))}` : ''}`

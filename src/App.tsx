@@ -2,6 +2,8 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './Account'
 import { useAccount } from './who'
+import { amModerator, report as sendReport } from './debate'
+import { Desk, Hottest } from './Talk'
 import { GameList } from './GameList'
 import { GameMap } from './GameMap'
 import { Invite, Naming } from './Invite'
@@ -143,6 +145,11 @@ export function App() {
     if (usable) say('Te voilà dans ton classement')
   }
   const locked = () => (!member ? setInvited(true) : status === 'new' ? setNaming(true) : goMine())
+  const [moderator, setModerator] = useState(false)
+  useEffect(() => {
+    setModerator(false)
+    if (who) void amModerator(db, who.uid).then(setModerator)
+  }, [who?.uid])
   const goMean = () => { leave(null); hush(); setWanted(false); setVisiting(null) }
   /** Première connexion terminée : on arrive dans son classement, avec celui du navigateur si on l'a demandé. */
   const [adopting, setAdopting] = useState(false)
@@ -162,8 +169,7 @@ export function App() {
   }
   useEffect(() => { if (adopting && status === 'in' && store.ready) { setAdopting(false); adopt() } }, [adopting, status, store.ready])
   const report = async (uid: string, game: string, r: string) => {
-    const { error } = await db.from('reports').insert({ reporter: who!.uid, rating_user: uid, rating_game: game, rating_role: r })
-    return !error ? 'Signalé. La modération va regarder.' : error.code === '23505' ? 'Tu l’as déjà signalé.' : 'Le signalement n’est pas parti. Réessaie plus tard.'
+    return sendReport(db, who!.uid, { rating_user: uid, rating_game: game, rating_role: r })
   }
   const signOut = async () => {
     const clean = await store.finish()
@@ -358,7 +364,7 @@ export function App() {
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div key={open?.id ?? ''} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: ENTER }} exit={{ opacity: 0, transition: EXIT }}>
                       {open && role
-                        ? <Sheet g={open} role={role} guest={theirs ? guest!.handle : undefined} me={who?.uid ?? null} onReport={who ? report : undefined} mean={meanOf(open.id, role.id)} votes={mean.state === 'live' ? (mean.votes.get(placeKey(open.id, role.id)) ?? 0) : null} onAgree={mine && who ? agree : undefined} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
+                        ? <Sheet g={open} role={role} guest={theirs ? guest!.handle : undefined} me={who?.uid ?? null} moderator={moderator} onJoin={() => (status === 'new' ? setNaming(true) : setInvited(true))} onReport={who ? report : undefined} mean={meanOf(open.id, role.id)} votes={mean.state === 'live' ? (mean.votes.get(placeKey(open.id, role.id)) ?? 0) : null} onAgree={mine && who ? agree : undefined} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
                         : <Guide />}
                     </motion.div>
                   </AnimatePresence>
@@ -366,12 +372,14 @@ export function App() {
               </div>
             )}
             {view === 'debats' && <>
+              <Hottest games={mean.games} spread={mean.spread} onGo={pick} />
               <Debates games={named} meanOf={meanOf} onGo={member ? openMine : pick} />
               <People me={who?.uid ?? null} />
             </>}
             {view === 'profil' && <>
               <Profile games={named} onGo={openMine} />
               <Account status={status} who={who} local={who ? localGames().length : 0} onSignIn={() => (status === 'new' ? setNaming(true) : setInvited(true))} onUpdate={account.update} onAdopt={adopt} onLeave={() => void signOut()} onErase={erase} />
+              {moderator && <Desk games={mean.games} onChanged={() => void mean.refresh()} onGo={pick} />}
             </>}
             {view === 'guide' && <HowTo onStart={locked} />}
           </motion.main>

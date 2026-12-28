@@ -5,7 +5,7 @@ import { SEEDS } from './seeds'
 
 /** La moyenne de tous. Le classement de départ s'affiche en attendant, ou si le serveur ne répond pas. */
 export function useMean() {
-  const [mean, setMean] = useState<Mean>({ games: SEEDS, votes: new Map(), state: 'wait' })
+  const [mean, setMean] = useState<Mean>({ games: SEEDS, votes: new Map(), spread: new Map(), state: 'wait' })
   const last = useRef(0)
   const refresh = useCallback(async () => {
     last.current = Date.now()

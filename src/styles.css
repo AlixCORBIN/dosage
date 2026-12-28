@@ -238,6 +238,17 @@ a { color: inherit; text-underline-offset: 4px; }
 .voices li { display: grid; gap: 4px; justify-items: start; }
 .voices .places { gap: 4px 12px; align-items: baseline; }
 .voices a { display: inline-block; padding: 4px 0; font-weight: 700; }
+.talk { display: grid; gap: 14px; justify-items: start; }
+.talk h3:focus { outline: none; }
+.talk h3 { scroll-margin-top: 20px; }
+.talk ul { display: grid; gap: 18px; width: 100%; }
+.talk li > ul { margin-top: 14px; padding-left: 14px; border-left: 2px solid var(--hush); gap: 14px; }
+.message { display: grid; gap: 4px; justify-items: start; }
+.message[data-hidden] .said { opacity: 0.7; text-decoration: line-through; }
+.by { display: flex; flex-wrap: wrap; gap: 0 10px; align-items: baseline; color: var(--soft); font-size: 14px; }
+.by a, .by b { color: var(--key); font-weight: 700; font-size: 15px; padding: 4px 0; }
+.acts { gap: 0 16px; }
+.writer { display: grid; gap: 10px; width: 100%; }
 .said { white-space: pre-line; }
 .small { min-height: 32px; font-size: 14px; color: var(--soft); }
 .people { display: flex; flex-wrap: wrap; gap: 8px; }

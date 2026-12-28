@@ -113,7 +113,7 @@ export const HowTo = ({ onStart }: { onStart: () => void }) => (
       </li>
       <li>
         <h3>Débats</h3>
-        <p>Écris ton argument et coche « À débattre » : le rôle arrive dans l’onglet Débats. Sous chaque jeu, tu lis l’avis des autres, et leur pseudo mène à leur classement. Leur répondre, c’est pour bientôt.</p>
+        <p>Sous chaque jeu, tu lis l’avis des autres et tu peux leur répondre. Leur pseudo mène à leur classement. L’onglet Débats montre où ça discute, et tes rôles marqués « À débattre ». Un message déplacé ? Signale-le.</p>
       </li>
     </ol>
     <button type="button" className="btn solid" onClick={onStart}>Faire mon classement</button>
