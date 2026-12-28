@@ -1,12 +1,15 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Account } from './Account'
 import { useAccount } from './who'
 import { GameList } from './GameList'
 import { GameMap } from './GameMap'
 import { Invite, Naming } from './Invite'
 import { placeKey } from './average'
+import { db } from './api'
+import { useGuest } from './guest'
 import { useMean } from './mean'
+import { merge } from './ranking'
 import { AXES, cheatSentence, fullName, newId, pickRates, zoneName, type Entry, type Game, type Point, type Rates, type Role } from './model'
 import { ENTER, EXIT, SLIDE } from './motion'
 import { START } from './seeds'
@@ -14,6 +17,7 @@ import { Guide, Sheet } from './Sheet'
 import { localGames, useGames } from './store'
 import { setTheme, useTheme } from './theme'
 import { Debates, HowTo, Profile } from './Views'
+import { People, pageOf } from './Voices'
 
 /** Met le focus sur un élément qui n'existe pas encore : il apparaît au prochain rendu. */
 const focusSoon = (selector: string, scroll = false) =>
@@ -29,9 +33,13 @@ const VIEWS: [View, string][] = [['jeux', 'Jeux'], ['debats', 'Débats'], ['prof
 /** « jeux » montre la moyenne, « mien » le classement perso : même page. */
 const mineFromHash = () => /^#mien(\/|$)/.test(location.hash)
 const viewFromHash = (): View => VIEWS.find(([v]) => v === location.hash.slice(1).split('/')[0])?.[0] ?? 'jeux'
+const hashParts = () => location.hash.slice(1).split('/').map((x) => { try { return decodeURIComponent(x) } catch { return x } })
+const guestFromHash = () => { const [v, who] = hashParts(); return v === 'de' && who ? who : null }
 /** Le jeu ouvert est dans l'adresse : il survit au rechargement et se partage. */
 const openFromHash = () => {
-  const [v, g, r] = location.hash.slice(1).split('/').map((x) => { try { return decodeURIComponent(x) } catch { return x } })
+  const parts = hashParts()
+  // « de/pseudo/jeu/rôle » : le classement de quelqu'un.
+  const [v, g, r] = parts[0] === 'de' ? [parts[0], ...parts.slice(2)] : parts
   return g ? { g, r: r ?? '' } : v ? null : START
 }
 
@@ -49,11 +57,15 @@ export function App() {
   /** Le classement qu'on demande à voir. Le sien ne s'affiche qu'une fois chargé. */
   const [wanted, setWanted] = useState(mineFromHash)
   const usable = store.ready && (status === 'in' || (status === 'out' && local))
-  const mine = wanted && usable
-  const loading = wanted && !usable && (status === 'wait' || status === 'in')
+  /** La personne dont on regarde le classement. */
+  const [visiting, setVisiting] = useState(guestFromHash)
+  const guest = useGuest(visiting)
+  const mine = wanted && usable && !visiting
+  const loading = wanted && !visiting && !usable && (status === 'wait' || status === 'in')
   const [invited, setInvited] = useState(!!account.trouble)
   const [naming, setNaming] = useState(false)
-  const games = mine ? store.games : mean.games
+  const theirs = useMemo(() => (guest?.state === 'ok' ? merge(guest.saved, mean.games) : null), [guest?.state, guest?.handle, mean.games])
+  const games = mine ? store.games : theirs ?? mean.games
   const meanOf = (g: string, r: string) => mean.games.find((x) => x.id === g)?.roles.find((x) => x.id === r) ?? null
   const theme = useTheme()
   const [view, setView] = useState<View>(viewFromHash)
@@ -66,6 +78,7 @@ export function App() {
   useEffect(() => {
     const f = () => {
       setView(viewFromHash())
+      setVisiting(guestFromHash())
       if (/^#(jeux|mien)/.test(location.hash)) {
         if (mineFromHash() && !memberNow.current) setInvited(true)
         setWanted(mineFromHash() && memberNow.current)
@@ -125,11 +138,12 @@ export function App() {
   /** Passe de la moyenne à son classement, sur le même jeu. */
   const goMine = () => {
     setWanted(true)
+    setVisiting(null)
     if (view !== 'jeux') { location.hash = 'mien'; setView('jeux') }
     if (usable) say('Te voilà dans ton classement')
   }
   const locked = () => (!member ? setInvited(true) : status === 'new' ? setNaming(true) : goMine())
-  const goMean = () => { leave(null); hush(); setWanted(false) }
+  const goMean = () => { leave(null); hush(); setWanted(false); setVisiting(null) }
   /** Première connexion terminée : on arrive dans son classement, avec celui du navigateur si on l'a demandé. */
   const [adopting, setAdopting] = useState(false)
   const start = async (handle: string, hidden: boolean, adopt: boolean) => {
@@ -147,6 +161,10 @@ export function App() {
     say('Classement repris', 'Annuler')
   }
   useEffect(() => { if (adopting && status === 'in' && store.ready) { setAdopting(false); adopt() } }, [adopting, status, store.ready])
+  const report = async (uid: string, game: string, r: string) => {
+    const { error } = await db.from('reports').insert({ reporter: who!.uid, rating_user: uid, rating_game: game, rating_role: r })
+    return !error ? 'Signalé. La modération va regarder.' : error.code === '23505' ? 'Tu l’as déjà signalé.' : 'Le signalement n’est pas parti. Réessaie plus tard.'
+  }
   const signOut = async () => {
     const clean = await store.finish()
     await account.leave()
@@ -163,7 +181,7 @@ export function App() {
   useEffect(() => { if (store.sync.refused) say('Un changement a été refusé. Voici ce qui est enregistré.') }, [store.sync])
   /** Taux moyens d'un rôle, seulement s'il s'en écarte. */
   const average = (e: Entry) => {
-    const m = mine && e.role.own ? meanOf(e.game.id, e.role.id) : null
+    const m = (mine || theirs) && e.role.own ? meanOf(e.game.id, e.role.id) : null
     return m && AXES.some((a) => m[a.id] !== e.role[a.id]) ? m : null
   }
   const pick = (g: string, r: string, focus?: string) => {
@@ -171,7 +189,7 @@ export function App() {
     if (!open && narrow() && view === 'jeux') listAt.current = scrollY
     setSel({ g, r })
     if (view !== 'jeux') {
-      location.hash = wanted ? 'mien' : 'jeux'
+      location.hash = here
       setView('jeux')
       focusSoon(`${sheetOf(g)} ${focus ?? 'h2'}`, !!focus)
     } else if (!open && narrow() && document.activeElement?.closest('.list')) focusSoon(`${sheetOf(g)} h2`)
@@ -192,10 +210,13 @@ export function App() {
   const pane = useRef<HTMLElement>(null)
   useLayoutEffect(() => { pane.current?.scrollTo({ top: 0, behavior: 'instant' }) }, [open?.id])
 
+  const place = open && role ? `/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : ''
+  const here = visiting ? pageOf(visiting) : wanted ? '#mien' : '#jeux'
   useEffect(() => {
-    if (view === 'jeux') history.replaceState(null, '', open && role ? `#${wanted ? 'mien' : 'jeux'}/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : wanted ? '#mien' : '#jeux')
-  }, [wanted, view, open?.id, role?.id])
-  useEffect(() => { document.title = view === 'jeux' ? (mine ? 'Mon classement, Dosage' : 'Dosage') : `${VIEWS.find(([v]) => v === view)![1]}, Dosage` }, [view, mine])
+    // Le jeu demandé n'existe peut-être que chez la personne : on attend sa page avant de toucher à l'adresse.
+    if (view === 'jeux' && guest?.state !== 'wait') history.replaceState(null, '', here + place)
+  }, [here, guest?.state, view, open?.id, role?.id])
+  useEffect(() => { document.title = view === 'jeux' ? (visiting ? `${visiting}, Dosage` : mine ? 'Mon classement, Dosage' : 'Dosage') : `${VIEWS.find(([v]) => v === view)![1]}, Dosage` }, [view, mine, visiting])
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   keys.current = (e) => {
     const field = (e.target as Element).closest?.<HTMLInputElement>('input:not([type="range"]), textarea')
@@ -270,6 +291,7 @@ export function App() {
     if (!member) return setInvited(true)
     if (status === 'new') return setNaming(true)
     setWanted(true)
+    setVisiting(null)
     location.hash = `mien/${encodeURIComponent(g)}/${encodeURIComponent(r)}`
     setView('jeux')
     focusSoon(`${sheetOf(g)} ${focus ?? 'h2'}`, !!focus)
@@ -278,6 +300,7 @@ export function App() {
   const named = (usable ? store.games : mean.games).filter((g) => g.name.trim())
   const help = hint
     ? `${zoneName(hint)}. ${cheatSentence(hint, 'jeu')}`
+    : guest ? { wait: `Le classement de ${guest.handle} se charge…`, ok: 'Le rond transparent montre la moyenne.', none: 'Cette page n’existe pas, ou elle est cachée. Voici la moyenne.', down: 'Le serveur ne répond pas. Voici le classement de départ.' }[guest.state]
     : loading ? (mean.state === 'down' ? 'Le serveur ne répond pas. Ton classement s’affichera dès son retour.' : 'Ton classement se charge…')
     : !mine ? { live: 'La moyenne de tous les classements.', wait: 'Le classement de départ, le temps que la moyenne arrive.', down: 'La moyenne ne répond pas. Voici le classement de départ.' }[mean.state]
     : open && role && average({ game: open, role }) ? 'Le rond transparent montre la moyenne.'
@@ -290,7 +313,7 @@ export function App() {
           <h1>Dosage</h1>
           <nav aria-label="Vues">
             {VIEWS.map(([v, t]) => (
-              <a key={v} href={v === 'jeux' && mine ? '#mien' : `#${v}`} onClick={(e) => { if (v !== view) leave(null); else { e.preventDefault(); if (v === 'jeux' && narrow()) close() } }} aria-current={v === view ? 'page' : undefined}>
+              <a key={v} href={v === 'jeux' ? here : `#${v}`} onClick={(e) => { if (v !== view) leave(null); else { e.preventDefault(); if (v === 'jeux' && narrow()) close() } }} aria-current={v === view ? 'page' : undefined}>
                 {t}
                 {v === view && <motion.span layoutId="underline" className="underline" transition={SLIDE} />}
               </a>
@@ -305,16 +328,17 @@ export function App() {
           <motion.main key={view} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: ENTER, transitionEnd: { transform: 'none' } }} exit={{ opacity: 0, x: -24, transition: EXIT }}>
             {view === 'jeux' && (
               <div className="board" data-open={open ? '' : undefined}>
-                <GameList games={games} open={open} isSaved={mine ? isSaved : () => false} average={average} onReset={mine ? resetAll : undefined} onOpen={pick} onAdd={(n) => (mine ? create(n, { micro: 0, macro: 0, meso: 0 }) : locked())} />
+                <GameList theirs={!!theirs} games={games} open={open} isSaved={mine ? isSaved : theirs ? (id) => guest!.saved.some((g) => g.id === id) : () => false} average={average} onReset={mine ? resetAll : undefined} onOpen={pick} onAdd={(n) => (mine ? create(n, { micro: 0, macro: 0, meso: 0 }) : locked())} />
                 <section className="stage" aria-label="Schéma">
                   <div className="modes">
                     {mine && <button type="button" className="step" aria-label="Annuler le dernier changement" title="Annuler (Ctrl+Z)" disabled={!store.last} onClick={() => travel('undo')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4" /></svg></button>}
                     <div className="segmented" role="group" aria-label="Classement affiché">
-                      <button type="button" aria-pressed={!wanted} onClick={goMean}>Moyenne</button>
-                      <button type="button" aria-pressed={wanted} onClick={() => { if (!wanted) locked() }}>Mon classement</button>
+                      <button type="button" aria-pressed={!wanted && !visiting} onClick={goMean}>Moyenne</button>
+                      <button type="button" aria-pressed={wanted && !visiting} onClick={() => { if (!wanted || visiting) locked() }}>Mon classement</button>
                     </div>
                     {mine && <button type="button" className="step" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled={!store.next} onClick={() => travel('redo')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h4" /></svg></button>}
                   </div>
+                  {theirs && <h2 className="whose">Classement de {guest!.handle}</h2>}
                   <GameMap
                     games={games}
                     average={average}
@@ -334,14 +358,17 @@ export function App() {
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div key={open?.id ?? ''} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: ENTER }} exit={{ opacity: 0, transition: EXIT }}>
                       {open && role
-                        ? <Sheet g={open} role={role} mean={meanOf(open.id, role.id)} votes={mean.state === 'live' ? (mean.votes.get(placeKey(open.id, role.id)) ?? 0) : null} onAgree={mine && who ? agree : undefined} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
+                        ? <Sheet g={open} role={role} guest={theirs ? guest!.handle : undefined} me={who?.uid ?? null} onReport={who ? report : undefined} mean={meanOf(open.id, role.id)} votes={mean.state === 'live' ? (mean.votes.get(placeKey(open.id, role.id)) ?? 0) : null} onAgree={mine && who ? agree : undefined} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
                         : <Guide />}
                     </motion.div>
                   </AnimatePresence>
                 </section>
               </div>
             )}
-            {view === 'debats' && <Debates games={named} meanOf={meanOf} onGo={member ? openMine : pick} />}
+            {view === 'debats' && <>
+              <Debates games={named} meanOf={meanOf} onGo={member ? openMine : pick} />
+              <People me={who?.uid ?? null} />
+            </>}
             {view === 'profil' && <>
               <Profile games={named} onGo={openMine} />
               <Account status={status} who={who} local={who ? localGames().length : 0} onSignIn={() => (status === 'new' ? setNaming(true) : setInvited(true))} onUpdate={account.update} onAdopt={adopt} onLeave={() => void signOut()} onErase={erase} />
@@ -350,7 +377,7 @@ export function App() {
           </motion.main>
         </AnimatePresence>
       </div>
-      {invited && status === 'out' && <Invite back={open && role ? `#mien/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : '#mien'} trouble={account.trouble} local={localGames().length} onClose={() => { setInvited(false); account.hush() }} />}
+      {invited && status === 'out' && <Invite back={`#mien${place}`} trouble={account.trouble} local={localGames().length} onClose={() => { setInvited(false); account.hush() }} />}
       {naming && status === 'new' && <Naming local={localGames().length} onCreate={start} onLeave={() => void account.leave()} onClose={() => setNaming(false)} />}
       <div role="status">
         <AnimatePresence mode="popLayout">

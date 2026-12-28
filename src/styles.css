@@ -232,6 +232,16 @@ a { color: inherit; text-underline-offset: 4px; }
 .btn.solid:disabled:hover { background: var(--key); }
 .enter { margin-left: auto; min-height: 40px; }
 .enter + .theme { margin-left: -28px; }
+.whose { font: 700 20px/1.2 var(--display); text-align: center; overflow-wrap: anywhere; }
+.voices, .theirs { display: grid; gap: 12px; justify-items: start; }
+.voices ul { display: grid; gap: 16px; width: 100%; }
+.voices li { display: grid; gap: 4px; justify-items: start; }
+.voices .places { gap: 4px 12px; align-items: baseline; }
+.voices a { display: inline-block; padding: 4px 0; font-weight: 700; }
+.said { white-space: pre-line; }
+.small { min-height: 32px; font-size: 14px; color: var(--soft); }
+.people { display: flex; flex-wrap: wrap; gap: 8px; }
+.people .btn { display: grid; align-items: center; text-decoration: none; }
 main .page:has(+ .page) { padding-bottom: 32px; }
 .page.guide-page { max-width: 720px; display: grid; gap: 28px; justify-items: start; }
 .guide-page ol { margin: 0; padding: 0 0 0 1.6em; display: grid; gap: 22px; }

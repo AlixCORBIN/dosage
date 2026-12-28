@@ -10,13 +10,15 @@ type Props = {
   /** Taux moyens d'un jeu à un seul rôle, s'il s'en écarte. */
   average: (e: Entry) => Rates | null
   onReset?: () => void
+  /** On regarde le classement de quelqu'un d'autre. */
+  theirs?: boolean
 }
 type Sort = 'name' | Axis
 
 const top = (g: Game, a: Axis) => Math.max(...g.roles.map((r) => r[a]))
 
 /** Tous les jeux, leurs trois taux alignés pour se comparer d'un coup d'œil. */
-export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset }: Props) {
+export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset, theirs }: Props) {
   const [q, setQ] = useState('')
   const [own, setOwn] = useState(false)
   const [sort, setSort] = useState<Sort>('name')
@@ -56,7 +58,7 @@ export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset
     <section className="list" aria-label="Jeux">
       <form className="find" onSubmit={(e) => { e.preventDefault(); if (list[0] && needle) onOpen(list[0].id, list[0].roles[0].id); else if (needle) add() }}>
         <input type="search" value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Chercher ou ajouter" aria-label="Chercher ou ajouter un jeu" />
-        {some && !needle && <button type="button" className="btn" aria-pressed={own} onClick={() => setOwn(!own)}>Les miens</button>}
+        {some && !needle && <button type="button" className="btn" aria-pressed={own} onClick={() => setOwn(!own)}>{theirs ? 'Ses choix' : 'Les miens'}</button>}
       </form>
       <div className="rows" ref={box}>
         {list.length > 0 && (

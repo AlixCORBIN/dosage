@@ -1,6 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { HANDLE, type Status, type Who } from './who'
 import { Box } from './Box'
+import { pageOf } from './Voices'
 
 type Props = {
   status: Status
@@ -30,6 +31,10 @@ export function Account({ status, who, local, onSignIn, onUpdate, onAdopt, onLea
         <button type="button" className="btn solid" onClick={onSignIn}>{status === 'new' ? 'Choisir mon pseudo' : 'Me connecter'}</button>
       </section></div>
     )
+  const share = async () => {
+    const link = `${location.origin}${location.pathname}${pageOf(who.handle)}`
+    try { await navigator.clipboard.writeText(link); setNote({ text: 'Lien copié', bad: false }) } catch { setNote({ text: link, bad: false }) }
+  }
   const save = async (patch: { handle?: string; hidden?: boolean }, text: string) => {
     setBusy(true)
     const no = await onUpdate(patch)
@@ -53,6 +58,7 @@ export function Account({ status, who, local, onSignIn, onUpdate, onAdopt, onLea
         </form>
         <label className="check"><input type="checkbox" checked={!who.hidden} disabled={busy} onChange={(e) => void save({ hidden: !e.target.checked }, e.target.checked ? 'Ton classement est visible par tous' : 'Ton classement est caché')} />Tout le monde peut lire mon classement et mes arguments</label>
         <p className="soft">Même caché, ton classement compte dans la moyenne.</p>
+        {!who.hidden && <div className="line"><button type="button" className="btn" onClick={() => void share()}>Copier le lien de ma page</button><a href={pageOf(who.handle)}>Voir ma page</a></div>}
         <p role="status" className={note?.bad ? 'bad' : undefined}>{note?.text}</p>
         {local > 0 && <button type="button" className="btn" onClick={onAdopt}>Reprendre le classement de ce navigateur ({local})</button>}
         <div className="line">

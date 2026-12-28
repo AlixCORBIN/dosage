@@ -7,6 +7,7 @@ import { readMean } from '../src/average'
 import type { Game, Role } from '../src/model'
 import { SEEDS } from '../src/seeds'
 import { merge } from '../src/ranking'
+import { readGuest, readPeople, readVoices } from '../src/others'
 import { pull, startSync, toRows, type SyncState } from '../src/sync'
 import { restOver } from './api-imitee'
 
@@ -142,5 +143,32 @@ describe('classement gardé dans le compte', () => {
     expect(a.seen.states.at(-1)).toBe('slow')
     expect(a.s.clean()).toBe(false)
     a.s.stop()
+  })
+})
+
+describe('pages des autres', () => {
+  const anon = () => client(null)
+  it('montre à un visiteur le classement, l’argument et les jeux proposés', async () => {
+    await (await browser(A)).save([zork, osu({ micro: 40, own: true, why: 'trop de lecture' })])
+    await (await browser(B)).save([osu({ micro: 90, own: true })])
+    const g = await readGuest(anon(), 'Ana')
+    expect(g.state).toBe('ok')
+    expect(toRows(g.saved)).toEqual(toRows([zork, osu({ micro: 40, own: true, why: 'trop de lecture' })]))
+    expect((await readVoices(anon(), 'osu', 'osu', null)).map((v) => [v.handle, v.rates?.micro, v.why])).toEqual([['Ana', 40, 'trop de lecture'], ['Bilal', 90, '']])
+    expect((await readVoices(client(A), 'osu', 'osu', A)).map((v) => v.handle)).toEqual(['Bilal'])
+    expect((await readPeople(anon(), null)).map((p) => p.handle)).toEqual(['Bilal', 'Ana'])
+  })
+  it('ne montre rien d’une page cachée, comme si elle n’existait pas', async () => {
+    await (await browser(A)).save([osu({ micro: 40, own: true, why: 'secret' })])
+    await pg.exec(`update dosage.profiles set hidden = true where handle = 'Ana'`)
+    // Même quelqu'un qui a parlé dans un débat, donc dont le pseudo reste lisible, garde sa page fermée.
+    await pg.exec(`insert into dosage.messages (game_id, role_id, author, body) values ('osu', 'osu', '${A}', 'salut')`)
+    for (const c of [anon(), client(B)]) {
+      expect(await readGuest(c, 'Ana')).toEqual({ handle: 'Ana', state: 'none', saved: [] })
+      expect((await readGuest(c, 'Personne')).state).toBe('none')
+      expect(await readVoices(c, 'osu', 'osu', null)).toEqual([])
+      expect(await readPeople(c, null)).toEqual([])
+    }
+    expect((await readMean(anon()))!.votes.get('osu/osu')).toBe(1)
   })
 })

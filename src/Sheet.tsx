@@ -4,6 +4,7 @@ import { Dosers } from './Doser'
 import { AXES, cheatSentence, newId, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
 import { debateOf, type Debate } from './seeds'
+import { Voices } from './Voices'
 import { Zone } from './Zone'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
@@ -13,6 +14,10 @@ type Props = {
   g: Game
   role: Role
   saved: boolean
+  /** Pseudo de la personne dont on lit la page. */
+  guest?: string
+  me: string | null
+  onReport?: (uid: string, game: string, role: string) => Promise<string>
   /** La moyenne de ce rôle, s'il est commun. */
   mean: Role | null
   /** Nombre de votes, si la vraie moyenne est arrivée. */
@@ -66,7 +71,7 @@ export function Sheet({ g, role, ...p }: Props) {
       <div className="title">
         <div>
           <h2 tabIndex={-1}>{g.name || 'Sans nom'}</h2>
-          <p className="soft">{ORIGIN[g.origin]}</p>
+          <p className="soft">{mine && p.guest ? `Ajouté par ${p.guest}` : ORIGIN[g.origin]}</p>
         </div>
         <button type="button" className="close" onClick={p.onClose}>
           <svg className="cross-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6 18 18M18 6 6 18" /></svg>
@@ -75,7 +80,7 @@ export function Sheet({ g, role, ...p }: Props) {
           <span className="back">Tous les jeux</span>
         </button>
       </div>
-      {mine && <label>Nom du jeu<input ref={nameInput} value={g.name} maxLength={80} placeholder="Sans nom, il ne sera pas gardé" onChange={(e) => p.onPut({ ...g, name: e.target.value })} /></label>}
+      {mine && !p.onLocked && <label>Nom du jeu<input ref={nameInput} value={g.name} maxLength={80} placeholder="Sans nom, il ne sera pas gardé" onChange={(e) => p.onPut({ ...g, name: e.target.value })} /></label>}
       {g.roles.length > 1 && (
         <div className="roles" role="group" aria-label="Rôles">
           {g.roles.map((r) => <button key={r.id} type="button" aria-pressed={r.id === role.id} onClick={() => p.onOpen(g.id, r.id)}>{r.name || (r.common ? 'Jeu entier' : 'Sans nom')}</button>)}
@@ -90,10 +95,17 @@ export function Sheet({ g, role, ...p }: Props) {
       {!p.onLocked && model && (role.own
         ? <button type="button" className="btn mean-btn" onClick={() => p.onMean(g, model)}>{differs ? 'Revenir à la moyenne' : 'Retirer mon vote'}</button>
         : p.onAgree && <button type="button" className="btn mean-btn" onClick={() => p.onAgree!(g, model)}>Je suis d’accord avec la moyenne</button>)}
+      {p.guest && (role.why || role.taste !== 0) && (
+        <div className="theirs">
+          <h3>L’avis de {p.guest}</h3>
+          {role.taste !== 0 && <p className="soft">{{ [2]: 'Adore ce jeu', [1]: 'Aime bien ce jeu', [-1]: 'N’aime pas trop ce jeu' }[role.taste]}</p>}
+          {role.why && <p className="said">{role.why}</p>}
+        </div>
+      )}
       {p.onLocked ? (
         <div className="invite">
           <h3>Pas d’accord ?</h3>
-          <p>La moyenne ne se modifie pas. Place {split ? 'ce rôle' : 'ce jeu'} où tu veux dans ton propre classement.</p>
+          <p>{p.guest ? `C’est le classement de ${p.guest}.` : 'La moyenne ne se modifie pas.'} Place {split ? 'ce rôle' : 'ce jeu'} où tu veux dans ton propre classement.</p>
           <button type="button" className="btn solid" onClick={p.onLocked}>Faire mon classement</button>
         </div>
       ) : <>
@@ -107,6 +119,7 @@ export function Sheet({ g, role, ...p }: Props) {
         <label className="check"><input type="checkbox" checked={role.debated} onChange={(e) => patch({ debated: e.target.checked })} />À débattre</label>
       </div>
       </>}
+      {role.common && <Voices key={`${g.id}/${role.id}`} game={g.id} role={role.id} me={p.me} except={p.guest} onReport={p.onReport} />}
       {debate && <Arguments key={role.id} d={debate} />}
       {!p.onLocked && <div className="manage">
         {split && !role.common && <label>Nom du rôle<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}

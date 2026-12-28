@@ -25,8 +25,8 @@ export const restOver = (db: PGlite, whoIs: (token: string) => string | null) =>
   let q = ''
   if (table.startsWith('rpc/')) q = `select dosage.${name(table.slice(4))}()`
   else if (req.method === 'GET') {
-    const order = url.searchParams.get('order')?.split(',').map((o) => name(o.split('.')[0])).join(', ')
-    q = `select ${select} from dosage.${name(table)}${filter}${order ? ` order by ${order}` : ''}`
+    const order = url.searchParams.get('order')?.split(',').map((o) => `${name(o.split('.')[0])}${o.includes('.desc') ? ' desc' : ''}`).join(', ')
+    q = `select ${select} from dosage.${name(table)}${filter}${order ? ` order by ${order}` : ''}${url.searchParams.has('limit') ? ` limit ${Number(url.searchParams.get('limit'))}` : ''}`
   } else if (req.method === 'POST') {
     const body = await req.json()
     const list: Record<string, unknown>[] = Array.isArray(body) ? body : [body]
