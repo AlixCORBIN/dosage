@@ -3,16 +3,21 @@ import { useEffect, useRef, useState } from 'react'
 import { Dosers } from './Doser'
 import { AXES, cheatSentence, newId, type Game, type Role, type Taste } from './model'
 import { ENTER, EXIT, enterRow } from './motion'
-import { debateOf, seedOf, type Debate } from './seeds'
+import { debateOf, type Debate } from './seeds'
 import { Zone } from './Zone'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
-const ORIGIN = { video: 'Cité dans la vidéo de Cam', proposition: 'Absent de la vidéo de Cam', perso: 'Ajouté par toi' }
+const ORIGIN = { video: 'Cité dans la vidéo de Cam', proposition: 'Absent de la vidéo de Cam', commun: 'Proposé par la communauté', perso: 'Ajouté par toi' }
 
 type Props = {
   g: Game
   role: Role
   saved: boolean
+  /** La moyenne de ce rôle, s'il est commun. */
+  mean: Role | null
+  /** Nombre de votes, si la vraie moyenne est arrivée. */
+  votes: number | null
+  onAgree?: (g: Game, mean: Role) => void
   onOpen: (gameId: string, roleId: string) => void
   onClose: () => void
   onPut: (g: Game) => void
@@ -30,8 +35,7 @@ type Props = {
 
 /** La fiche du jeu ouvert. */
 export function Sheet({ g, role, ...p }: Props) {
-  const seed = seedOf(g.id)
-  const model = seed?.roles.find((r) => r.id === role.id) ?? null
+  const model = p.mean
   const debate = debateOf(g.id, role.id)
   const split = g.roles.length > 1 || role.name !== ''
   const mine = g.origin === 'perso'
@@ -40,16 +44,20 @@ export function Sheet({ g, role, ...p }: Props) {
   const [focusRole, setFocusRole] = useState(false)
   useEffect(() => { if (!g.name) nameInput.current?.focus({ preventScroll: true }) }, [])
   useEffect(() => { if (focusRole) { roleInput.current?.focus(); setFocusRole(false) } }, [focusRole, role.id])
-  const moved = !!model && AXES.some((a) => model[a.id] !== role[a.id])
+  const differs = !!model && AXES.some((a) => model[a.id] !== role[a.id])
   const patch = (x: Partial<Role>) => p.onRole(g, role.id, x)
   const addRole = () => {
     const id = `r${newId().slice(0, 8)}`
     let n = g.roles.length + 1
     while (g.roles.some((r) => r.name === `Rôle ${n}`)) n++
-    const first = g.roles.length === 1 && !g.roles[0].name
+    const whole = g.roles.length === 1 && !g.roles[0].name
+    const first = whole && !role.common
+    if (whole && role.common) n = 1
+    // Un jeu commun garde sa place d'ensemble : les rôles s'y ajoutent.
+    const next = { ...role, id, taste: 0 as Taste, why: '', debated: false, common: undefined, own: true }
     // Premier découpage : le jeu entier devient le premier rôle, à nommer.
-    if (first) p.onAddRole({ ...g, roles: [{ ...role, name: 'Rôle 1' }, { ...role, id, name: 'Rôle 2', taste: 0, why: '', debated: false }] }, `${g.name || 'Jeu'} divisé en 2 rôles`)
-    else p.onAddRole({ ...g, roles: [...g.roles, { ...role, id, name: `Rôle ${n}`, taste: 0, why: '', debated: false }] }, 'Rôle ajouté')
+    if (first) p.onAddRole({ ...g, roles: [{ ...role, name: 'Rôle 1' }, { ...next, name: 'Rôle 2' }] }, `${g.name || 'Jeu'} divisé en 2 rôles`)
+    else p.onAddRole({ ...g, roles: [...g.roles, { ...next, name: `Rôle ${n}` }] }, 'Rôle ajouté')
     p.onOpen(g.id, first ? role.id : id)
     setFocusRole(true)
   }
@@ -70,7 +78,7 @@ export function Sheet({ g, role, ...p }: Props) {
       {mine && <label>Nom du jeu<input ref={nameInput} value={g.name} maxLength={80} placeholder="Sans nom, il ne sera pas gardé" onChange={(e) => p.onPut({ ...g, name: e.target.value })} /></label>}
       {g.roles.length > 1 && (
         <div className="roles" role="group" aria-label="Rôles">
-          {g.roles.map((r) => <button key={r.id} type="button" aria-pressed={r.id === role.id} onClick={() => p.onOpen(g.id, r.id)}>{r.name || 'Sans nom'}</button>)}
+          {g.roles.map((r) => <button key={r.id} type="button" aria-pressed={r.id === role.id} onClick={() => p.onOpen(g.id, r.id)}>{r.name || (r.common ? 'Jeu entier' : 'Sans nom')}</button>)}
         </div>
       )}
       <div className="verdict">
@@ -78,7 +86,10 @@ export function Sheet({ g, role, ...p }: Props) {
         <p>{cheatSentence(role, split ? 'rôle' : 'jeu')}</p>
       </div>
       <Dosers key={`${g.id}:${role.id}`} rates={role} model={model} onChange={(x) => patch({ ...x, at: undefined })} onGrab={() => p.onGrab(g, role.id)} onSettled={p.onSettled} onLocked={p.onLocked} />
-      {moved && <button type="button" className="btn mean-btn" onClick={() => p.onMean(g, model)}>Revenir à la moyenne</button>}
+      {model && p.votes !== null && <p className="soft">{p.votes ? `${p.votes} vote${p.votes > 1 ? 's' : ''} dans la moyenne.` : 'Personne n’a encore voté ici.'}</p>}
+      {!p.onLocked && model && (role.own
+        ? <button type="button" className="btn mean-btn" onClick={() => p.onMean(g, model)}>{differs ? 'Revenir à la moyenne' : 'Retirer mon vote'}</button>
+        : p.onAgree && <button type="button" className="btn mean-btn" onClick={() => p.onAgree!(g, model)}>Je suis d’accord avec la moyenne</button>)}
       {p.onLocked ? (
         <div className="invite">
           <h3>Pas d’accord ?</h3>
@@ -98,11 +109,11 @@ export function Sheet({ g, role, ...p }: Props) {
       </>}
       {debate && <Arguments key={role.id} d={debate} />}
       {!p.onLocked && <div className="manage">
-        {split && <label>Nom du rôle<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}
+        {split && !role.common && <label>Nom du rôle<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}
         <div className="line">
           <button type="button" className="btn" onClick={addRole}>{split ? 'Ajouter un rôle' : 'Diviser par rôle'}</button>
-          {g.roles.length > 1 && <button type="button" className="link" onClick={() => p.onDropRole(g, role.id)}>Retirer {role.name || 'ce rôle'}</button>}
-          {p.saved && <button type="button" className="link" onClick={() => p.onDrop(g)}>{seed ? 'Tout effacer pour ce jeu' : 'Supprimer ce jeu'}</button>}
+          {g.roles.length > 1 && !role.common && <button type="button" className="link" onClick={() => p.onDropRole(g, role.id)}>Retirer {role.name || 'ce rôle'}</button>}
+          {p.saved && <button type="button" className="link" onClick={() => p.onDrop(g)}>{!mine ? 'Tout effacer pour ce jeu' : 'Supprimer ce jeu'}</button>}
         </div>
       </div>}
     </div>

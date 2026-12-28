@@ -1,13 +1,17 @@
 import { AnimatePresence, MotionConfig, motion } from 'motion/react'
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Account } from './Account'
+import { useAccount } from './who'
 import { GameList } from './GameList'
 import { GameMap } from './GameMap'
-import { Invite } from './Invite'
+import { Invite, Naming } from './Invite'
+import { placeKey } from './average'
+import { useMean } from './mean'
 import { AXES, cheatSentence, fullName, newId, pickRates, zoneName, type Entry, type Game, type Point, type Rates, type Role } from './model'
 import { ENTER, EXIT, SLIDE } from './motion'
-import { SEEDS, START, seedOf } from './seeds'
+import { START } from './seeds'
 import { Guide, Sheet } from './Sheet'
-import { useGames } from './store'
+import { localGames, useGames } from './store'
 import { setTheme, useTheme } from './theme'
 import { Debates, HowTo, Profile } from './Views'
 
@@ -34,13 +38,23 @@ const openFromHash = () => {
 const MEMBER = 'dosage.moi'
 
 export function App() {
-  const store = useGames()
+  const account = useAccount()
+  const { status, who } = account
+  const mean = useMean()
+  const store = useGames(mean.games, who?.uid ?? null, mean.refresh)
   const { put, drop, patchRole, isSaved, persisted } = store
-  /** Vrai une fois l'invitation acceptée, ou si ce navigateur a déjà un classement. */
-  const [member, setMember] = useState(() => { try { return !!localStorage.getItem(MEMBER) || store.games.some((g) => isSaved(g.id)) } catch { return false } })
-  const [mine, setMine] = useState(() => mineFromHash() && member)
-  const [invited, setInvited] = useState(false)
-  const games = mine ? store.games : SEEDS
+  /** Classement commencé dans ce navigateur avant les comptes : il reste utilisable sans se connecter. */
+  const [local, setLocal] = useState(() => { try { return !!localStorage.getItem(MEMBER) || localGames().length > 0 } catch { return false } })
+  const member = status !== 'out' || local
+  /** Le classement qu'on demande à voir. Le sien ne s'affiche qu'une fois chargé. */
+  const [wanted, setWanted] = useState(mineFromHash)
+  const usable = store.ready && (status === 'in' || (status === 'out' && local))
+  const mine = wanted && usable
+  const loading = wanted && !usable && (status === 'wait' || status === 'in')
+  const [invited, setInvited] = useState(!!account.trouble)
+  const [naming, setNaming] = useState(false)
+  const games = mine ? store.games : mean.games
+  const meanOf = (g: string, r: string) => mean.games.find((x) => x.id === g)?.roles.find((x) => x.id === r) ?? null
   const theme = useTheme()
   const [view, setView] = useState<View>(viewFromHash)
   const [sel, setSel] = useState<{ g: string; r: string } | null>(openFromHash)
@@ -54,7 +68,7 @@ export function App() {
       setView(viewFromHash())
       if (/^#(jeux|mien)/.test(location.hash)) {
         if (mineFromHash() && !memberNow.current) setInvited(true)
-        setMine(mineFromHash() && memberNow.current)
+        setWanted(mineFromHash() && memberNow.current)
       }
       const at = openFromHash()
       if (at?.r) setSel(at)
@@ -62,6 +76,9 @@ export function App() {
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])
+  useEffect(() => { if (account.trouble) setInvited(true) }, [account.trouble])
+  useEffect(() => { if (!member) setWanted(false) }, [member])
+  useEffect(() => { setNaming(status === 'new') }, [status])
   const fade = useCallback(() => setToast(null), [])
   const say = useCallback((text: string, action?: 'Annuler' | 'Rétablir') => {
     clearTimeout(timer.current)
@@ -107,26 +124,54 @@ export function App() {
   }
   /** Passe de la moyenne à son classement, sur le même jeu. */
   const goMine = () => {
-    try { localStorage.setItem(MEMBER, '1') } catch { /* Le choix vaut alors pour cette visite. */ }
-    setInvited(false)
-    setMember(true)
-    setMine(true)
+    setWanted(true)
     if (view !== 'jeux') { location.hash = 'mien'; setView('jeux') }
-    say('Te voilà dans ton classement')
+    if (usable) say('Te voilà dans ton classement')
   }
-  const locked = () => (member ? goMine() : setInvited(true))
-  const goMean = () => { leave(null); hush(); setMine(false) }
+  const locked = () => (!member ? setInvited(true) : status === 'new' ? setNaming(true) : goMine())
+  const goMean = () => { leave(null); hush(); setWanted(false) }
+  /** Première connexion terminée : on arrive dans son classement, avec celui du navigateur si on l'a demandé. */
+  const [adopting, setAdopting] = useState(false)
+  const start = async (handle: string, hidden: boolean, adopt: boolean) => {
+    const no = await account.create(handle, hidden)
+    if (no) return no
+    setAdopting(adopt)
+    setWanted(true)
+  }
+  const adopt = () => {
+    store.adopt()
+    try { localStorage.removeItem(MEMBER) } catch { /* Sans conséquence. */ }
+    setLocal(false)
+    setWanted(true)
+    if (view !== 'jeux') { location.hash = 'mien'; setView('jeux') }
+    say('Classement repris', 'Annuler')
+  }
+  useEffect(() => { if (adopting && status === 'in' && store.ready) { setAdopting(false); adopt() } }, [adopting, status, store.ready])
+  const signOut = async () => {
+    const clean = await store.finish()
+    await account.leave()
+    say(clean ? 'Déconnecté' : 'Déconnecté. Tes derniers changements partiront à ta prochaine connexion ici.')
+  }
+  const erase = async () => {
+    const no = await account.erase()
+    if (no) return no
+    await store.finish(true)
+    await account.leave()
+    void mean.refresh()
+    say('Compte supprimé')
+  }
+  useEffect(() => { if (store.sync.refused) say('Un changement a été refusé. Voici ce qui est enregistré.') }, [store.sync])
   /** Taux moyens d'un rôle, seulement s'il s'en écarte. */
   const average = (e: Entry) => {
-    const mean = mine ? seedOf(e.game.id)?.roles.find((r) => r.id === e.role.id) : null
-    return mean && AXES.some((a) => mean[a.id] !== e.role[a.id]) ? mean : null
+    const m = mine && e.role.own ? meanOf(e.game.id, e.role.id) : null
+    return m && AXES.some((a) => m[a.id] !== e.role[a.id]) ? m : null
   }
   const pick = (g: string, r: string, focus?: string) => {
     leave(g)
     if (!open && narrow() && view === 'jeux') listAt.current = scrollY
     setSel({ g, r })
     if (view !== 'jeux') {
-      location.hash = mine ? 'mien' : 'jeux'
+      location.hash = wanted ? 'mien' : 'jeux'
       setView('jeux')
       focusSoon(`${sheetOf(g)} ${focus ?? 'h2'}`, !!focus)
     } else if (!open && narrow() && document.activeElement?.closest('.list')) focusSoon(`${sheetOf(g)} h2`)
@@ -148,17 +193,18 @@ export function App() {
   useLayoutEffect(() => { pane.current?.scrollTo({ top: 0, behavior: 'instant' }) }, [open?.id])
 
   useEffect(() => {
-    if (view === 'jeux') history.replaceState(null, '', open && role ? `#${mine ? 'mien' : 'jeux'}/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : mine ? '#mien' : '#jeux')
-  }, [mine, view, open?.id, role?.id])
+    if (view === 'jeux') history.replaceState(null, '', open && role ? `#${wanted ? 'mien' : 'jeux'}/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : wanted ? '#mien' : '#jeux')
+  }, [wanted, view, open?.id, role?.id])
   useEffect(() => { document.title = view === 'jeux' ? (mine ? 'Mon classement, Dosage' : 'Dosage') : `${VIEWS.find(([v]) => v === view)![1]}, Dosage` }, [view, mine])
   const keys = useRef<(e: KeyboardEvent) => void>(() => {})
   keys.current = (e) => {
     const field = (e.target as Element).closest?.<HTMLInputElement>('input:not([type="range"]), textarea')
     const typing = field && field.value !== ''
-    if (e.key === 'Escape' && open && !field && !invited) {
+    const boxed = !!document.querySelector('dialog[open]')
+    if (e.key === 'Escape' && open && !field && !boxed) {
       close()
     }
-    if (invited || typing || !(e.ctrlKey || e.metaKey)) return
+    if (boxed || typing || !(e.ctrlKey || e.metaKey)) return
     const k = e.key.toLowerCase()
     const way = k === 'y' || (k === 'z' && e.shiftKey) ? 'redo' : k === 'z' ? 'undo' : null
     if (!way) return
@@ -172,7 +218,7 @@ export function App() {
   }, [])
   const create = (name: string, rates: Rates, at?: Point) => {
     hush()
-    const g: Game = { id: newId(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false, at }] }
+    const g: Game = { id: newId(), name, origin: 'perso', roles: [{ id: 'r0', name: '', ...rates, taste: 0, why: '', debated: false, own: true, at }] }
     put(`ajout ${g.id}`, g, 'r0')
     pick(g.id, 'r0')
     if (!name) return
@@ -189,9 +235,15 @@ export function App() {
     say(`${g.name || 'Jeu'} supprimé`, 'Annuler')
     focusSoon('.find input')
   }
-  const toMean = (g: Game, mean: Role) => {
-    patchRole(`geste ${newId()}`, g, mean.id, { ...pickRates(mean), at: undefined })
-    say(`${mean.name ? `${g.name}, ${mean.name}` : g.name} : retour à la moyenne`, 'Annuler')
+  const toMean = (g: Game, m: Role) => {
+    patchRole(`geste ${newId()}`, g, m.id, { ...pickRates(m), at: undefined, own: false })
+    say(`${m.name ? `${g.name}, ${m.name}` : g.name} : retour à la moyenne`, 'Annuler')
+    focusSoon(`${sheetOf(g.id)} h2`)
+  }
+  /** Voter comme la moyenne : elle peut bouger ensuite, le vote reste. */
+  const agree = (g: Game, m: Role) => {
+    patchRole(`geste ${newId()}`, g, m.id, { ...pickRates(m), own: true })
+    say('Ton vote est compté', 'Annuler')
     focusSoon(`${sheetOf(g.id)} h2`)
   }
   const resetAll = () => {
@@ -216,16 +268,18 @@ export function App() {
   const openMine = (g: string, r: string, focus?: string) => {
     setSel({ g, r })
     if (!member) return setInvited(true)
-    setMine(true)
+    if (status === 'new') return setNaming(true)
+    setWanted(true)
     location.hash = `mien/${encodeURIComponent(g)}/${encodeURIComponent(r)}`
     setView('jeux')
     focusSoon(`${sheetOf(g)} ${focus ?? 'h2'}`, !!focus)
   }
   const target = role?.name || open?.name || 'le jeton'
-  const named = store.games.filter((g) => g.name.trim())
+  const named = (usable ? store.games : mean.games).filter((g) => g.name.trim())
   const help = hint
     ? `${zoneName(hint)}. ${cheatSentence(hint, 'jeu')}`
-    : !mine ? 'La moyenne de tous. Pour l’instant, c’est le classement de départ.'
+    : loading ? (mean.state === 'down' ? 'Le serveur ne répond pas. Ton classement s’affichera dès son retour.' : 'Ton classement se charge…')
+    : !mine ? { live: 'La moyenne de tous les classements.', wait: 'Le classement de départ, le temps que la moyenne arrive.', down: 'La moyenne ne répond pas. Voici le classement de départ.' }[mean.state]
     : open && role && average({ game: open, role }) ? 'Le rond transparent montre la moyenne.'
     : open ? `Glisser ${target} sur le schéma change ses taux.` : 'Choisir un jeton, ou une zone vide pour y placer un jeu.'
 
@@ -242,9 +296,11 @@ export function App() {
               </a>
             ))}
           </nav>
+          {status === 'out' && <button type="button" className="btn enter" onClick={() => setInvited(true)}>Se connecter</button>}
           <button type="button" className="theme" aria-label={theme === 'dark' ? 'Passer en mode clair' : 'Passer en mode sombre'} title={theme === 'dark' ? 'Mode clair' : 'Mode sombre'} onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}><span /></button>
         </header>
         {!persisted && <p className="warn" role="alert">Le navigateur refuse l’enregistrement. Les changements seront perdus à la fermeture.</p>}
+        {persisted && who && (store.sync.state === 'late' || store.sync.state === 'slow') && <p className="warn" role="status">{store.sync.state === 'slow' ? 'Tu as ajouté beaucoup de jeux aujourd’hui. La suite partira plus tard, elle est gardée ici.' : 'Le serveur ne répond pas. Tes changements sont gardés ici et partiront dès que possible.'}</p>}
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.main key={view} initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: ENTER, transitionEnd: { transform: 'none' } }} exit={{ opacity: 0, x: -24, transition: EXIT }}>
             {view === 'jeux' && (
@@ -254,8 +310,8 @@ export function App() {
                   <div className="modes">
                     {mine && <button type="button" className="step" aria-label="Annuler le dernier changement" title="Annuler (Ctrl+Z)" disabled={!store.last} onClick={() => travel('undo')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5 4 9l4 4M4 9h10a5 5 0 0 1 0 10h-4" /></svg></button>}
                     <div className="segmented" role="group" aria-label="Classement affiché">
-                      <button type="button" aria-pressed={!mine} onClick={goMean}>Moyenne</button>
-                      <button type="button" aria-pressed={mine} onClick={() => { if (!mine) locked() }}>Mon classement</button>
+                      <button type="button" aria-pressed={!wanted} onClick={goMean}>Moyenne</button>
+                      <button type="button" aria-pressed={wanted} onClick={() => { if (!wanted) locked() }}>Mon classement</button>
                     </div>
                     {mine && <button type="button" className="step" aria-label="Rétablir" title="Rétablir (Ctrl+Maj+Z)" disabled={!store.next} onClick={() => travel('redo')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m16 5 4 4-4 4M20 9H10a5 5 0 0 0 0 10h4" /></svg></button>}
                   </div>
@@ -278,20 +334,24 @@ export function App() {
                   <AnimatePresence mode="popLayout" initial={false}>
                     <motion.div key={open?.id ?? ''} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0, transition: ENTER }} exit={{ opacity: 0, transition: EXIT }}>
                       {open && role
-                        ? <Sheet g={open} role={role} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
+                        ? <Sheet g={open} role={role} mean={meanOf(open.id, role.id)} votes={mean.state === 'live' ? (mean.votes.get(placeKey(open.id, role.id)) ?? 0) : null} onAgree={mine && who ? agree : undefined} saved={mine && isSaved(open.id)} onOpen={pick} onClose={close} onPut={edit} onDrop={remove} onDropRole={removeRole} onAddRole={addRole} onRole={editRole} onGrab={grab} onSettled={hush} onMean={toMean} onLocked={mine ? undefined : locked} />
                         : <Guide />}
                     </motion.div>
                   </AnimatePresence>
                 </section>
               </div>
             )}
-            {view === 'debats' && <Debates games={named} onGo={member ? openMine : pick} />}
-            {view === 'profil' && <Profile games={named} onGo={openMine} />}
-            {view === 'guide' && <HowTo onStart={() => (member ? goMine() : setInvited(true))} />}
+            {view === 'debats' && <Debates games={named} meanOf={meanOf} onGo={member ? openMine : pick} />}
+            {view === 'profil' && <>
+              <Profile games={named} onGo={openMine} />
+              <Account status={status} who={who} local={who ? localGames().length : 0} onSignIn={() => (status === 'new' ? setNaming(true) : setInvited(true))} onUpdate={account.update} onAdopt={adopt} onLeave={() => void signOut()} onErase={erase} />
+            </>}
+            {view === 'guide' && <HowTo onStart={locked} />}
           </motion.main>
         </AnimatePresence>
       </div>
-      {invited && <Invite onStart={goMine} onClose={() => setInvited(false)} />}
+      {invited && status === 'out' && <Invite back={open && role ? `#mien/${encodeURIComponent(open.id)}/${encodeURIComponent(role.id)}` : '#mien'} trouble={account.trouble} local={localGames().length} onClose={() => { setInvited(false); account.hush() }} />}
+      {naming && status === 'new' && <Naming local={localGames().length} onCreate={start} onLeave={() => void account.leave()} onClose={() => setNaming(false)} />}
       <div role="status">
         <AnimatePresence mode="popLayout">
           {toast && (

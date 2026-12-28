@@ -23,6 +23,8 @@ npm install
 npm run dev
 ```
 
+L'API n'accepte que l'adresse du site : en local, on voit le classement de départ. `VITE_API_URL` et `VITE_API_KEY` visent un autre Supabase.
+
 `npm test` vérifie le calcul des zones et des positions. `npm run build` produit le site dans `dist`.
 
 ## Où sont les choses
@@ -31,7 +33,10 @@ npm run dev
 - `src/theme.ts` : mode sombre ou clair
 - `src/model.ts` : zones, position sur le schéma, profil
 - `db/` : tables, moyenne et règles d'accès pour Supabase, avec leurs tests (Postgres 17 jetable, lancé par `npm test`)
-- `src/store.ts` : classement perso, enregistré pour l'instant dans le navigateur, et historique (Ctrl+Z)
-- `src/Invite.tsx` : invitation affichée quand on veut modifier la moyenne
-- `src/seeds.ts` : jeux de départ, qui servent de moyenne tant qu'il n'y a pas de comptes
+- `src/api.ts` : adresse publique de l'API et connexion (Discord, Google, lien par e-mail)
+- `src/average.ts`, `src/mean.ts` : lecture de la moyenne
+- `src/who.ts`, `src/Invite.tsx`, `src/Account.tsx` : compte, fenêtres de connexion et de pseudo, réglages du compte
+- `src/ranking.ts` : ce qui est personnel, recouvrant la moyenne, et historique (Ctrl+Z)
+- `src/store.ts`, `src/sync.ts` : classement perso, et son envoi à la base, même après une coupure
+- `src/seeds.ts` : jeux de départ, montrés si la moyenne ne répond pas
 - `src/motion.ts` : règles de mouvement

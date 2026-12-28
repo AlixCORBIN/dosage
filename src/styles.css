@@ -73,7 +73,7 @@ textarea { display: block; resize: vertical; }
 ::placeholder { color: var(--soft); opacity: 1; }
 label { display: grid; gap: 6px; font-weight: 600; }
 .check { display: flex; align-items: center; gap: 10px; min-height: 44px; cursor: pointer; }
-.check input { width: 20px; height: 20px; margin: 0; accent-color: var(--key); }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--key); }
 
 /* Liste */
 .find { display: flex; gap: 8px; padding: 0 12px 8px; }
@@ -218,9 +218,21 @@ a { color: inherit; text-underline-offset: 4px; }
 .invite-box { width: min(480px, calc(100vw - 32px)); padding: 0; border: 0; border-radius: 16px; background: var(--raised); color: var(--key); }
 .invite-box > div { padding: 28px; display: grid; gap: 14px; justify-items: start; }
 .invite-box h2 { font: 700 26px/1.2 var(--display); text-wrap: balance; }
-.invite-box .line { margin-top: 6px; gap: 8px; }
+.invite-box .line { margin-top: 6px; gap: 8px 20px; }
+.invite-box .wide { gap: 8px; }
 .invite-box::backdrop { background: rgb(8 16 12 / 0.65); }
 .invite-box[open], .invite-box[open]::backdrop { animation: appear var(--dur-base) var(--ease-out); }
+.invite-box form { display: grid; gap: 12px; width: 100%; }
+.wide { width: 100%; }
+.wide .btn { flex: 1 1 180px; }
+.invite-box .mail, .account .mail { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: end; width: min(440px, 100%); }
+.bad { padding-left: 12px; border-left: 3px solid var(--key); font-weight: 600; }
+.btn:disabled { opacity: 0.55; cursor: default; }
+.btn:disabled:hover { background: none; }
+.btn.solid:disabled:hover { background: var(--key); }
+.enter { margin-left: auto; min-height: 40px; }
+.enter + .theme { margin-left: -28px; }
+main .page:has(+ .page) { padding-bottom: 32px; }
 .page.guide-page { max-width: 720px; display: grid; gap: 28px; justify-items: start; }
 .guide-page ol { margin: 0; padding: 0 0 0 1.6em; display: grid; gap: 22px; }
 .guide-page li::marker { font: 700 18px/1.3 var(--display); color: var(--soft); }

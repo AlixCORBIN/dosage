@@ -1,16 +1,16 @@
 import { motion } from 'motion/react'
-import { AXES, SIZE, entries, fullName, playerRates, pointFor, suggest, zoneKey, zoneName, type Entry, type Game } from './model'
+import { AXES, SIZE, entries, fullName, playerRates, pointFor, suggest, zoneKey, zoneName, type Entry, type Game, type Role } from './model'
 import { enterRow } from './motion'
-import { CONTESTED, START, seedOf } from './seeds'
+import { CONTESTED, START } from './seeds'
 import { Sets } from './Sets'
 import { Zone } from './Zone'
 
 type Go = (gameId: string, roleId: string, focus?: string) => void
 
-export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
+export function Debates({ games, meanOf, onGo }: { games: Game[]; meanOf: (game: string, role: string) => Role | null; onGo: Go }) {
   const list = entries(games).map((e) => {
-    const model = seedOf(e.game.id)?.roles.find((r) => r.id === e.role.id)
-    return { ...e, model, differs: !!model && zoneKey(model) !== zoneKey(e.role) }
+    const model = meanOf(e.game.id, e.role.id)
+    return { ...e, model, differs: !!model && !!e.role.own && zoneKey(model) !== zoneKey(e.role) }
   }).filter((e) => e.role.debated || e.differs)
   return (
     <div className="page two">
@@ -97,15 +97,15 @@ export const HowTo = ({ onStart }: { onStart: () => void }) => (
     <ol>
       <li>
         <h3>Regarde la moyenne</h3>
-        <p>L’accueil montre la place de chaque jeu selon la moyenne de tous les classements. Personne ne peut la modifier à la main. Pour l’instant, c’est le classement de départ.</p>
+        <p>L’accueil montre la place de chaque jeu selon la moyenne de tous les classements. Personne ne peut la modifier à la main. Le classement de départ y pèse comme cinq votes.</p>
       </li>
       <li>
-        <h3>Crée ton compte</h3>
-        <p>Les comptes ne sont pas encore ouverts. D’ici là, ton classement se garde dans ce navigateur, sans inscription. Personne d’autre ne le voit.</p>
+        <h3>Connecte-toi</h3>
+        <p>Avec Discord, Google ou un lien reçu par e-mail, sans mot de passe à inventer. Tu choisis un pseudo : c’est le seul nom que les autres verront. Tu peux cacher ton classement, ou supprimer ton compte, depuis Profil.</p>
       </li>
       <li>
         <h3>Fais ton classement</h3>
-        <p>Dans « Mon classement », glisse un jeton sur le schéma ou règle ses trois taux. Le rond transparent te rappelle l’avis de tous. Un jeu se joue autrement selon le poste ? Divise-le par rôle.</p>
+        <p>Dans « Mon classement », glisse un jeton sur le schéma ou règle ses trois taux. Le rond transparent te rappelle l’avis de tous. Chaque place choisie compte comme un vote, et « Je suis d’accord » vote comme la moyenne. Un jeu se joue autrement selon le poste ? Divise-le par rôle.</p>
       </li>
       <li>
         <h3>Change d’avis</h3>
@@ -113,7 +113,7 @@ export const HowTo = ({ onStart }: { onStart: () => void }) => (
       </li>
       <li>
         <h3>Débats</h3>
-        <p>Écris ton argument et coche « À débattre » : le rôle arrive dans l’onglet Débats. Répondre aux autres viendra avec les comptes.</p>
+        <p>Écris ton argument et coche « À débattre » : le rôle arrive dans l’onglet Débats. Répondre aux autres, c’est pour bientôt.</p>
       </li>
     </ol>
     <button type="button" className="btn solid" onClick={onStart}>Faire mon classement</button>

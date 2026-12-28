@@ -10,7 +10,7 @@ const seeds: Game[] = data.jeux.map((g) => ({
   id: g.id,
   name: g.name,
   origin: g.video.cite ? 'video' : 'proposition',
-  roles: g.roles.map((r) => ({ id: r.id, name: r.name, ...rates(r), taste: 0, why: '', debated: false })),
+  roles: g.roles.map((r) => ({ id: r.id, name: r.name, ...rates(r), taste: 0, why: '', debated: false, common: true })),
 }))
 // Les jeux divisés par rôle d'abord : c'est là que le classement devient intéressant.
 export const SEEDS: Game[] = [...seeds].sort((a, b) => Number(b.roles.length > 1) - Number(a.roles.length > 1))

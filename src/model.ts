@@ -1,8 +1,14 @@
 export type Axis = 'micro' | 'macro' | 'meso'
 export type Rates = Record<Axis, number>
 export type Taste = 2 | 1 | -1 | 0
-export type Role = Rates & { id: string; name: string; taste: Taste; why: string; debated: boolean; at?: Point }
-export type Origin = 'video' | 'proposition' | 'perso'
+export type Role = Rates & {
+  id: string; name: string; taste: Taste; why: string; debated: boolean; at?: Point
+  /** Rôle partagé par tous : il a une moyenne, et ne se renomme pas. */
+  common?: boolean
+  /** Taux choisis par la personne. Sinon, ils suivent la moyenne. */
+  own?: boolean
+}
+export type Origin = 'video' | 'proposition' | 'commun' | 'perso'
 export type Game = { id: string; name: string; origin: Origin; roles: Role[] }
 export type Point = readonly [number, number]
 

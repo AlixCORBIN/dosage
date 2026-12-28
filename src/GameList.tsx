@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { AXES, slug, type Axis, type Entry, type Game, type Rates } from './model'
-import { seedOf } from './seeds'
 
 type Props = {
   games: Game[]
@@ -14,12 +13,6 @@ type Props = {
 }
 type Sort = 'name' | Axis
 
-/** Un avis ou un argument ne change pas la place du jeu. */
-const movedFromSeed = (g: Game) => {
-  const seed = seedOf(g.id)
-  const shape = (x: Game) => JSON.stringify(x.roles.map((r) => [r.name, r.micro, r.macro, r.meso]))
-  return !!seed && shape(seed) !== shape(g)
-}
 const top = (g: Game, a: Axis) => Math.max(...g.roles.map((r) => r[a]))
 
 /** Tous les jeux, leurs trois taux alignés pour se comparer d'un coup d'œil. */
@@ -39,6 +32,8 @@ export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset
   const list = games
     .filter((g) => (needle || !own || !some || isSaved(g.id)) && slug(`${g.name} ${g.roles.map((r) => r.name).join(' ')}`).includes(needle))
     .sort((a, b) => (rank.get(a.id) ?? -1) - (rank.get(b.id) ?? -1))
+  /** Un avis ou un argument ne change pas la place du jeu. */
+  const moved = (g: Game) => g.origin !== 'perso' && g.roles.some((role) => !role.common || average({ game: g, role }))
   const add = () => { onAdd(q.trim()); setQ('') }
 
   // Le jeu ouvert depuis le schéma se montre dans la liste. Elle défile seule, la page ne bouge pas.
@@ -73,7 +68,7 @@ export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset
                   <th scope="row">
                     <button type="button" className="name" aria-pressed={open?.id === g.id} onClick={() => onOpen(g.id, g.roles[0].id)}>
                       <span title={g.name}>{g.name || 'Sans nom'}</span>
-                      {(g.roles.length > 1 || movedFromSeed(g)) && <small>{[g.roles.length > 1 && `${g.roles.length} rôles`, movedFromSeed(g) && 'modifié'].filter(Boolean).join(', ')}</small>}
+                      {(g.roles.length > 1 || moved(g)) && <small>{[g.roles.length > 1 && `${g.roles.length} rôles`, moved(g) && 'modifié'].filter(Boolean).join(', ')}</small>}
                     </button>
                   </th>
                   {AXES.map((a) => <Rate key={a.id} axis={a.id} values={g.roles.map((r) => r[a.id])} mean={g.roles.length === 1 ? average({ game: g, role: g.roles[0] })?.[a.id] : undefined} />)}
