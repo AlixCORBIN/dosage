@@ -65,6 +65,8 @@ export function useGames() {
     setSaved((l) => {
       const base = l.find((x) => x.id === game.id) ?? game
       const next = { ...base, roles: base.roles.map((r) => (r.id === roleId ? { ...r, ...patch } : r)) }
+      // Revenu au départ : le jeu n'a plus rien de modifié.
+      if (JSON.stringify(next) === JSON.stringify(seedOf(game.id))) return l.filter((x) => x.id !== game.id)
       return l.some((x) => x.id === game.id) ? l.map((x) => (x.id === game.id ? next : x)) : [next, ...l]
     })
   }, [])

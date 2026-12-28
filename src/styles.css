@@ -30,6 +30,8 @@ html { background: var(--felt); }
 body { margin: 0; color: var(--key); font: 400 15px/1.5 var(--text); overflow-x: clip; }
 h1, h2, h3, h4, p, ul, dl, dd { margin: 0; padding: 0; }
 p { text-wrap: pretty; }
+/* Un nom ou un argument sans espace se coupe au lieu de déborder. */
+h2, h3, p, .name span, .picks span, .toast span, .btn, .link, .roles button { overflow-wrap: anywhere; }
 ul { list-style: none; }
 button, input, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
@@ -131,7 +133,7 @@ tbody tr[data-open] > * { background: var(--hush); }
 .role[aria-current] { --d: 26px; z-index: 4; }
 .token:active .disc { scale: 0.97; }
 .token:focus-visible .disc { outline: 2px solid var(--key); outline-offset: 4px; }
-.tag { position: absolute; left: 0; top: calc(var(--d) / 2 + 4px); translate: -50% 0; padding: 1px 4px; border-radius: 5px; font: 600 13px/18px var(--text); text-shadow: 0 0 3px var(--felt), 0 0 3px var(--felt), 0 0 6px var(--felt); white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.95; transform-origin: 50% 0; transition: opacity calc(var(--dur-fast) * 0.8) var(--ease-in), scale calc(var(--dur-fast) * 0.8) var(--ease-in); }
+.tag { position: absolute; width: max-content; max-width: 184px; overflow: hidden; text-overflow: ellipsis; left: 0; top: calc(var(--d) / 2 + 4px); translate: -50% 0; padding: 1px 4px; border-radius: 5px; font: 600 13px/18px var(--text); text-shadow: 0 0 3px var(--felt), 0 0 3px var(--felt), 0 0 6px var(--felt); white-space: nowrap; pointer-events: none; opacity: 0; scale: 0.95; transform-origin: 50% 0; transition: opacity calc(var(--dur-fast) * 0.8) var(--ease-in), scale calc(var(--dur-fast) * 0.8) var(--ease-in); }
 .token[data-side] .tag, .token:hover .tag, .token:focus-visible .tag { opacity: 1; scale: 1; transition-duration: var(--dur-fast); transition-timing-function: var(--ease-out); }
 .token:hover .tag, .token:focus-visible .tag, .role[aria-current] .tag { background: var(--key); color: var(--felt); text-shadow: none; }
 .token:hover, .token:focus-visible { z-index: 5; }
@@ -237,6 +239,12 @@ article h3 { margin: 0 !important; }
   .back, .back-icon { display: block; }
   .cross-icon, .close .hidden { display: none; }
 }
+/* Schéma étroit : ses textes suivent son échelle, il faut les grossir. */
+@media (max-width: 960px) {
+  .set { font-size: 34px; }
+  .cross { font-size: 26px; }
+  .cheat { font-size: 25px; }
+}
 /* Téléphone : le schéma reste en haut, les onglets sous le pouce. */
 @media (max-width: 719px) {
   .app { grid-template-rows: 52px auto 1fr; }
@@ -250,9 +258,6 @@ article h3 { margin: 0 !important; }
   /* Pendant la saisie, le clavier prend déjà la moitié de l'écran : le schéma lui laisse la place. */
   .board:has(.pane textarea:focus, .pane input:not([type='range']):focus, .find input:focus) .stage { position: static; }
   .howto { font-size: 14px; min-height: 0; }
-  .set { font-size: 34px; }
-  .cross { font-size: 26px; }
-  .cheat { font-size: 25px; }
   .token .tag { font-size: 12px; }
   /* Trop serrés pour être visés un par un : le schéma ouvre le plus proche du doigt. */
   .dot, .game { pointer-events: none; }

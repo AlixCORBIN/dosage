@@ -39,10 +39,12 @@ export function Sheet({ g, role, ...p }: Props) {
   const patch = (x: Partial<Role>) => p.onRole(g, role.id, x)
   const addRole = () => {
     const id = `r${newId().slice(0, 8)}`
+    let n = g.roles.length + 1
+    while (g.roles.some((r) => r.name === `Rôle ${n}`)) n++
     const first = g.roles.length === 1 && !g.roles[0].name
     // Premier découpage : le jeu entier devient le premier rôle, à nommer.
     if (first) p.onAddRole({ ...g, roles: [{ ...role, name: 'Rôle 1' }, { ...role, id, name: 'Rôle 2', taste: 0, why: '', debated: false }] }, `${g.name || 'Jeu'} divisé en 2 rôles`)
-    else p.onAddRole({ ...g, roles: [...g.roles, { ...role, id, name: `Rôle ${g.roles.length + 1}`, taste: 0, why: '', debated: false }] }, 'Rôle ajouté')
+    else p.onAddRole({ ...g, roles: [...g.roles, { ...role, id, name: `Rôle ${n}`, taste: 0, why: '', debated: false }] }, 'Rôle ajouté')
     p.onOpen(g.id, first ? role.id : id)
     setFocusRole(true)
   }

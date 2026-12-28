@@ -57,7 +57,7 @@ export function GameList({ games, open, isSaved, onOpen, onAdd }: Props) {
   return (
     <section className="list" aria-label="Jeux">
       <form className="find" onSubmit={(e) => { e.preventDefault(); if (list[0] && needle) onOpen(list[0].id, list[0].roles[0].id); else if (needle) add() }}>
-        <input type="search" value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Chercher ou ajouter un jeu" aria-label="Chercher ou ajouter un jeu" />
+        <input type="search" value={q} maxLength={80} onChange={(e) => setQ(e.target.value)} placeholder="Chercher ou ajouter" aria-label="Chercher ou ajouter un jeu" />
         {some && !needle && <button type="button" className="btn" aria-pressed={own} onClick={() => setOwn(!own)}>Les miens</button>}
       </form>
       <div className="rows" ref={box}>

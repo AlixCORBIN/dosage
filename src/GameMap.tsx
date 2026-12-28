@@ -1,7 +1,7 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { SIZE, cheatSentence, fullName, inside, nearestInside, pickRates, ratesAt, ratesFrom, spread, zoneKey, zoneName, type Entry, type Game, type Point, type Rates } from './model'
 import { rubber } from './motion'
-import { Sets } from './Sets'
+import { LABELS, Sets } from './Sets'
 import { Token, type Side } from './Token'
 
 type Props = {
@@ -20,7 +20,7 @@ type Props = {
 }
 
 /** Largeur approchée d'un nom, en pixels. */
-const wide = (s: string) => s.length * 7 + 6
+const wide = (s: string) => Math.min(184, s.length * 7 + 6)
 type Box = readonly [number, number, number, number]
 const boxFor = (side: Side, [x, y]: Point, r: number, w: number): Box =>
   side === 'right' ? [x + r + 3, y - 9, x + r + 3 + w, y + 9]
@@ -68,6 +68,14 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     const now = (e: Entry) => e.role.id === roleId && e.game.id === open?.id
     const size = (i: (typeof layout)[number]) => (now(i.entry) ? 17 : i.kind === 'role' ? 11 : 7)
     const taken: Box[] = px.map(([x, y], n) => { const r = size(layout[n]) + 1; return [x - r, y - r, x + r, y + r] })
+    // Les noms des ensembles comptent aussi. Mêmes tailles que dans styles.css.
+    const [big, small] = matchMedia('(max-width: 960px)').matches ? [34, 26] : [27, 17]
+    for (const l of LABELS) {
+      const size = (l.axis ? big : small) * k
+      const half = Math.max(l.text.length * size * 0.29, (l.cheat?.length ?? 0) * small * k * 0.27)
+      const [x, y] = [l.at[0] * k, l.at[1] * k]
+      taken.push([x - half, y - size, x + half, y + (l.cheat ? size * 1.2 : 4)])
+    }
     return new Map(layout.map((i, n) => ({ i, n })).sort((a, b) => Number(now(a.i.entry)) - Number(now(b.i.entry))).flatMap(({ i, n }): [string, Side][] => {
       if (i.kind === 'dot') return []
       const w = wide(i.kind === 'role' ? i.entry.role.name || i.entry.game.name : fullName(i.entry))

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { AXES, CENTERS, RADIUS, SIZE, type Point } from './model'
 
-const LABELS: { text: string; at: Point; axis?: string; cheat?: string }[] = [
+export const LABELS: { text: string; at: Point; axis?: string; cheat?: string }[] = [
   { text: 'Micro', at: [112, 56], axis: 'micro', cheat: 'aimbot' },
   { text: 'Macro', at: [568, 56], axis: 'macro', cheat: 'IA parfaite' },
   { text: 'Méso', at: [340, 616], axis: 'meso', cheat: 'wallhack' },

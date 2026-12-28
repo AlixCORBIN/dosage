@@ -105,7 +105,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
         onFocus={(e) => { first.current = value; written.current = onGrab(); setTyped(String(value)); e.target.select() }}
         onBlur={() => { setTyped(null); if (value !== first.current) onSettled(written.current) }}
         onKeyDown={(e) => {
-          if (e.key === 'Escape') onChange(first.current)
+          if (e.key === 'Escape') { written.current(); first.current = value }
           if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
         }}
         onChange={(e) => {
