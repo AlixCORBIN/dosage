@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { AXES, CENTERS, RADIUS, cheatSentence, inside, nearestInside, playerRates, pointFor, ratesAt, ratesFrom, spread, suggest, zoneKey, zoneName, entries, type Point } from './model'
 import initial from './data/classement-initial.json'
 import { SEEDS } from './seeds'
-import { parseSaved } from './store'
+import { history, parseSaved, type History } from './store'
 
 const circlesAt = (p: Point) => AXES.filter((a) => Math.hypot(p[0] - CENTERS[a.id][0], p[1] - CENTERS[a.id][1]) <= RADIUS).map((a) => a.id).join('+')
 
@@ -78,5 +78,26 @@ describe('sauvegarde', () => {
     expect(parseSaved('{oops')).toEqual([])
     expect(parseSaved('[{"id":"a"},null]')).toEqual([])
     expect(parseSaved('[{"id":"a","name":"X","roles":[{"micro":400}]}]')[0].roles[0].micro).toBe(100)
+  })
+})
+
+describe('historique', () => {
+  const start: History = { saved: [], past: [], future: [] }
+  const rate = (key: string, micro: number, time = 0) => ({ do: 'change' as const, key, time, game: SEEDS[0].id, role: '', to: () => [{ ...SEEDS[0], roles: SEEDS[0].roles.map((r) => ({ ...r, micro })) }] })
+  const reset = { do: 'change' as const, key: 'tout', time: 9e9, game: '', role: '', to: () => [] }
+  const micro = (s: History) => s.saved[0]?.roles[0].micro
+
+  it('annule un geste entier, puis une réinitialisation, et rétablit', () => {
+    let s = [rate('geste a', 11), rate('geste a', 12, 5000), rate('geste b', 13), reset].reduce(history, start)
+    expect(s.saved).toEqual([])
+    const seen = [1, 2, 3].map(() => micro((s = history(s, { do: 'undo' }))))
+    expect(seen).toEqual([13, 12, undefined])
+    expect(micro(history(s, { do: 'redo' }))).toBe(12)
+  })
+
+  it('oublie ce qui était à rétablir après un nouveau changement', () => {
+    const s = [rate('geste a', 11), { do: 'undo' as const }, rate('geste b', 14)].reduce(history, start)
+    expect(s.future).toEqual([])
+    expect(micro(history(s, { do: 'redo' }))).toBe(14)
   })
 })

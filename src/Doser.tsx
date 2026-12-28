@@ -3,22 +3,22 @@ import { useRef, useState, type CSSProperties, type PointerEvent } from 'react'
 import { AXES, clampRate, type Rates } from './model'
 import { reduced, rubber } from './motion'
 
-type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void; onGrab: () => () => void; onSettled: (back: () => void) => void }
+type Props = { rates: Rates; model: Rates | null; onChange: (patch: Partial<Rates>) => void; onGrab: () => () => void; onSettled: (back: () => void) => void; onLocked?: () => void }
 
 /** Trois taux. Tirer au-delà du bord étire la piste, comme un élastique. */
-export function Dosers({ rates, model, onChange, onGrab, onSettled }: Props) {
+export function Dosers({ rates, model, onChange, onGrab, onSettled, onLocked }: Props) {
   return (
     <div className="dosers">
       {AXES.map((a) => (
-        <Doser key={a.id} label={a.label} hint={a.hint} ink={`var(--${a.id})`} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} onGrab={onGrab} onSettled={onSettled} />
+        <Doser key={a.id} label={a.label} hint={a.hint} ink={`var(--${a.id})`} value={rates[a.id]} model={model?.[a.id] ?? null} onChange={(v) => onChange({ [a.id]: v })} onGrab={onGrab} onSettled={onSettled} onLocked={onLocked} />
       ))}
     </div>
   )
 }
 
-type DoserProps = Pick<Props, 'onGrab' | 'onSettled'> & { label: string; hint: string; ink: string; value: number; model: number | null; onChange: (v: number) => void }
+type DoserProps = Pick<Props, 'onGrab' | 'onSettled' | 'onLocked'> & { label: string; hint: string; ink: string; value: number; model: number | null; onChange: (v: number) => void }
 
-function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: DoserProps) {
+function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled, onLocked }: DoserProps) {
   const track = useRef<HTMLDivElement>(null)
   const pull = useRef(0)
   const stretch = (over: number, side: 'left' | 'right') => {
@@ -39,6 +39,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
   /** Une série d'appuis sur les flèches s'annule d'un coup. */
   const run = useRef<{ back: () => void; timer: number } | null>(null)
   const step = (v: number) => {
+    if (onLocked) return onLocked()
     const back = run.current?.back ?? onGrab()
     clearTimeout(run.current?.timer)
     run.current = { back, timer: window.setTimeout(() => { run.current = null }, 600) }
@@ -62,7 +63,8 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
   }
   const down = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button) return
-    hold.current = { x: e.clientX, before: value, back: onGrab(), live: e.pointerType !== 'touch' }
+    // La moyenne ne se règle pas : le geste ouvre l'invitation, une fois relâché.
+    hold.current = { x: e.clientX, before: value, back: onLocked ?? onGrab(), live: !onLocked && e.pointerType !== 'touch' }
     if (!hold.current.live) return
     e.preventDefault()
     e.currentTarget.setPointerCapture(e.pointerId)
@@ -73,7 +75,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
     const h = hold.current
     if (!h) return
     if (!h.live) {
-      if (Math.abs(e.clientX - h.x) < 8) return
+      if (onLocked || Math.abs(e.clientX - h.x) < 8) return
       h.live = true
       e.currentTarget.setPointerCapture(e.pointerId)
     }
@@ -81,6 +83,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
   }
   const up = (e: PointerEvent<HTMLDivElement>) => {
     const h = hold.current
+    if (onLocked) { hold.current = null; if (h) onLocked(); return }
     if (h && !h.live) follow(e.clientX)
     if (h) onSettled(h.back)
     hold.current = null
@@ -94,7 +97,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
   return (
     <div className="doser" style={{ '--ink': ink, '--v': value } as CSSProperties}>
       <span className="word">{label}</span>
-      <span className="hint">{hint}</span>
+      <span className="hint">{model !== null && model !== value ? `Moyenne : ${model}` : hint}</span>
       <input
         className="exact"
         inputMode="numeric"
@@ -102,9 +105,12 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
         aria-label={`${label}, valeur exacte`}
         title="Écrire une valeur"
         value={typed ?? value}
-        onFocus={(e) => { first.current = value; written.current = onGrab(); setTyped(String(value)); e.target.select() }}
-        onBlur={() => { setTyped(null); if (value !== first.current) onSettled(written.current) }}
+        readOnly={!!onLocked}
+        onClick={onLocked}
+        onFocus={(e) => { if (onLocked) return; first.current = value; written.current = onGrab(); setTyped(String(value)); e.target.select() }}
+        onBlur={() => { if (onLocked) return; setTyped(null); if (value !== first.current) onSettled(written.current) }}
         onKeyDown={(e) => {
+          if (onLocked) return
           if (e.key === 'Escape') { written.current(); first.current = value }
           if (e.key === 'Enter' || e.key === 'Escape') e.currentTarget.blur()
         }}
@@ -116,7 +122,7 @@ function Doser({ label, hint, ink, value, model, onChange, onGrab, onSettled }: 
       />
       <div className="bar" onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={cancel}>
         <span className="track" ref={track}><span className="fill" /></span>
-        {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} title={`Départ : ${model}`} />}
+        {model !== null && model !== value && <span className="model" style={{ left: `${model}%` }} />}
         <span className="thumb" />
         <input ref={range} type="range" min={0} max={100} value={value} aria-label={`${label}. ${hint}`} onChange={(e) => step(+e.target.value)} />
       </div>

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { AXES, slug, type Axis, type Game } from './model'
+import { AXES, slug, type Axis, type Entry, type Game, type Rates } from './model'
 import { seedOf } from './seeds'
 
 type Props = {
@@ -8,6 +8,9 @@ type Props = {
   isSaved: (id: string) => boolean
   onOpen: (gameId: string, roleId: string) => void
   onAdd: (name: string) => void
+  /** Taux moyens d'un jeu à un seul rôle, s'il s'en écarte. */
+  average: (e: Entry) => Rates | null
+  onReset?: () => void
 }
 type Sort = 'name' | Axis
 
@@ -20,7 +23,7 @@ const movedFromSeed = (g: Game) => {
 const top = (g: Game, a: Axis) => Math.max(...g.roles.map((r) => r[a]))
 
 /** Tous les jeux, leurs trois taux alignés pour se comparer d'un coup d'œil. */
-export function GameList({ games, open, isSaved, onOpen, onAdd }: Props) {
+export function GameList({ games, open, isSaved, onOpen, onAdd, average, onReset }: Props) {
   const [q, setQ] = useState('')
   const [own, setOwn] = useState(false)
   const [sort, setSort] = useState<Sort>('name')
@@ -73,12 +76,13 @@ export function GameList({ games, open, isSaved, onOpen, onAdd }: Props) {
                       {(g.roles.length > 1 || movedFromSeed(g)) && <small>{[g.roles.length > 1 && `${g.roles.length} rôles`, movedFromSeed(g) && 'modifié'].filter(Boolean).join(', ')}</small>}
                     </button>
                   </th>
-                  {AXES.map((a) => <Rate key={a.id} axis={a.id} values={g.roles.map((r) => r[a.id])} />)}
+                  {AXES.map((a) => <Rate key={a.id} axis={a.id} values={g.roles.map((r) => r[a.id])} mean={g.roles.length === 1 ? average({ game: g, role: g.roles[0] })?.[a.id] : undefined} />)}
                 </tr>
               ))}
             </tbody>
           </table>
         )}
+        {onReset && some && !needle && <div className="add"><button type="button" className="link" onClick={onReset}>Réinitialiser tout mon classement</button></div>}
         {needle && !exact && (
           <div className="add">
             <p>{list.length ? 'Pas dans la liste ?' : 'Ce jeu n’est pas encore classé.'}</p>
@@ -91,12 +95,13 @@ export function GameList({ games, open, isSaved, onOpen, onAdd }: Props) {
 }
 
 /** Un seul rôle : une barre. Plusieurs : un repère par rôle, et l'étendue écrite au-dessus. */
-function Rate({ axis, values }: { axis: Axis; values: number[] }) {
+function Rate({ axis, values, mean }: { axis: Axis; values: number[]; mean?: number }) {
   const [lo, hi] = [Math.min(...values), Math.max(...values)]
   return (
     <td style={{ '--ink': `var(--${axis})` } as React.CSSProperties}>
       <span className="num">{lo === hi ? lo : `${lo} à ${hi}`}</span>
       <span className="mini" aria-hidden="true">
+        {mean !== undefined && mean !== lo && <i className="mean" style={{ left: `${mean}%` }} />}
         {values.length === 1 ? <i className="len" style={{ width: `${lo}%` }} /> : values.map((v, i) => <i key={i} className="tick" style={{ left: `${v}%` }} />)}
       </span>
     </td>

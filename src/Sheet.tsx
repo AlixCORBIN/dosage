@@ -7,7 +7,7 @@ import { debateOf, seedOf, type Debate } from './seeds'
 import { Zone } from './Zone'
 
 const TASTES: [Taste, string][] = [[2, 'J’adore'], [1, 'J’aime bien'], [-1, 'Pas pour moi']]
-const ORIGIN = { video: 'Cité dans la vidéo de Cam', proposition: 'Absent de la vidéo, placé par Dosage', perso: 'Ajouté par toi' }
+const ORIGIN = { video: 'Cité dans la vidéo de Cam', proposition: 'Absent de la vidéo de Cam', perso: 'Ajouté par toi' }
 
 type Props = {
   g: Game
@@ -22,6 +22,10 @@ type Props = {
   onRole: (g: Game, roleId: string, patch: Partial<Role>) => void
   onGrab: (g: Game, roleId: string) => () => void
   onSettled: (back: () => void) => void
+  /** Rend à ce rôle ses taux moyens. */
+  onMean: (g: Game, role: Role) => void
+  /** Présent quand on regarde la moyenne : elle ne se modifie pas. */
+  onLocked?: () => void
 }
 
 /** La fiche du jeu ouvert. */
@@ -36,6 +40,7 @@ export function Sheet({ g, role, ...p }: Props) {
   const [focusRole, setFocusRole] = useState(false)
   useEffect(() => { if (!g.name) nameInput.current?.focus({ preventScroll: true }) }, [])
   useEffect(() => { if (focusRole) { roleInput.current?.focus(); setFocusRole(false) } }, [focusRole, role.id])
+  const moved = !!model && AXES.some((a) => model[a.id] !== role[a.id])
   const patch = (x: Partial<Role>) => p.onRole(g, role.id, x)
   const addRole = () => {
     const id = `r${newId().slice(0, 8)}`
@@ -72,7 +77,15 @@ export function Sheet({ g, role, ...p }: Props) {
         <strong><Zone rates={role} /></strong>
         <p>{cheatSentence(role, split ? 'rôle' : 'jeu')}</p>
       </div>
-      <Dosers key={`${g.id}:${role.id}`} rates={role} model={model} onChange={(x) => patch({ ...x, at: undefined })} onGrab={() => p.onGrab(g, role.id)} onSettled={p.onSettled} />
+      <Dosers key={`${g.id}:${role.id}`} rates={role} model={model} onChange={(x) => patch({ ...x, at: undefined })} onGrab={() => p.onGrab(g, role.id)} onSettled={p.onSettled} onLocked={p.onLocked} />
+      {moved && <button type="button" className="btn mean-btn" onClick={() => p.onMean(g, model)}>Revenir à la moyenne</button>}
+      {p.onLocked ? (
+        <div className="invite">
+          <h3>Pas d’accord ?</h3>
+          <p>La moyenne ne se modifie pas. Place {split ? 'ce rôle' : 'ce jeu'} où tu veux dans ton propre classement.</p>
+          <button type="button" className="btn solid" onClick={p.onLocked}>Faire mon classement</button>
+        </div>
+      ) : <>
       <div className="segmented" role="group" aria-label="Ton avis">
         {TASTES.map(([v, t]) => <button key={v} type="button" aria-pressed={role.taste === v} onClick={() => patch({ taste: role.taste === v ? 0 : v })}>{t}</button>)}
       </div>
@@ -82,15 +95,16 @@ export function Sheet({ g, role, ...p }: Props) {
         </label>
         <label className="check"><input type="checkbox" checked={role.debated} onChange={(e) => patch({ debated: e.target.checked })} />À débattre</label>
       </div>
+      </>}
       {debate && <Arguments key={role.id} d={debate} />}
-      <div className="manage">
+      {!p.onLocked && <div className="manage">
         {split && <label>Nom du rôle<input ref={roleInput} value={role.name} maxLength={40} onFocus={(e) => e.target.select()} onChange={(e) => patch({ name: e.target.value })} /></label>}
         <div className="line">
           <button type="button" className="btn" onClick={addRole}>{split ? 'Ajouter un rôle' : 'Diviser par rôle'}</button>
           {g.roles.length > 1 && <button type="button" className="link" onClick={() => p.onDropRole(g, role.id)}>Retirer {role.name || 'ce rôle'}</button>}
-          {p.saved && <button type="button" className="link" onClick={() => p.onDrop(g)}>{seed ? 'Remettre tout le jeu au départ' : 'Supprimer ce jeu'}</button>}
+          {p.saved && <button type="button" className="link" onClick={() => p.onDrop(g)}>{seed ? 'Tout effacer pour ce jeu' : 'Supprimer ce jeu'}</button>}
         </div>
-      </div>
+      </div>}
     </div>
   )
 }
@@ -100,7 +114,7 @@ function Arguments({ d }: { d: Debate }) {
   const [shown, setShown] = useState(false)
   return (
     <div className="arguments">
-      <h3>Pourquoi ces taux au départ</h3>
+      <h3>D’où viennent ces taux</h3>
       <p>{d.verdict}</p>
       <button type="button" className="link" aria-expanded={shown} onClick={() => setShown(!shown)}>{shown ? 'Replier le débat' : 'Lire le débat'}</button>
       <AnimatePresence initial={false}>
@@ -136,7 +150,7 @@ export const Guide = () => (
         </div>
       ))}
     </dl>
-    <p>Choisis un jeu dans la liste ou sur le schéma. Un clic dans une zone vide du schéma y place un nouveau jeu.</p>
+    <p>Choisis un jeu dans la liste ou sur le schéma. <a href="#guide">Lire le guide</a></p>
     <p className="soft">Les jeux divisés par rôle montrent leurs jetons une fois ouverts.</p>
   </div>
 )

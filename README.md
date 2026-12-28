@@ -30,6 +30,7 @@ npm run dev
 - `src/GameList.tsx`, `src/GameMap.tsx`, `src/Sheet.tsx` : la liste, le schéma, la fiche
 - `src/theme.ts` : mode sombre ou clair
 - `src/model.ts` : zones, position sur le schéma, profil
-- `src/seeds.ts` : jeux de départ
-- `src/store.ts` : enregistrement, pour l'instant dans le navigateur
+- `src/store.ts` : classement perso, enregistré pour l'instant dans le navigateur, et historique (Ctrl+Z)
+- `src/Invite.tsx` : invitation affichée quand on veut modifier la moyenne
+- `src/seeds.ts` : jeux de départ, qui servent de moyenne tant qu'il n'y a pas de comptes
 - `src/motion.ts` : règles de mouvement

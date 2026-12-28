@@ -1,11 +1,15 @@
 import { useLayoutEffect, useMemo, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
-import { SIZE, cheatSentence, fullName, inside, nearestInside, pickRates, ratesAt, ratesFrom, spread, zoneKey, zoneName, type Entry, type Game, type Point, type Rates } from './model'
+import { SIZE, cheatSentence, fullName, inside, nearestInside, pickRates, pointFor, ratesAt, ratesFrom, spread, zoneKey, zoneName, type Entry, type Game, type Point, type Rates } from './model'
 import { rubber } from './motion'
 import { LABELS, Sets } from './Sets'
 import { Token, type Side } from './Token'
 
 type Props = {
   games: Game[]
+  /** Taux moyens des rôles déplacés, montrés en transparence. */
+  average?: (e: Entry) => Rates | null
+  /** La moyenne ne se modifie pas : appelé à chaque tentative. */
+  onLocked?: () => void
   open: Game | null
   roleId: string | null
   onOpen: (gameId: string, roleId: string) => void
@@ -30,7 +34,7 @@ const boxFor = (side: Side, [x, y]: Point, r: number, w: number): Box =>
 const hits = (a: Box, b: Box) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3]
 const key = (e: Entry) => `${e.game.id}:${e.role.id}`
 
-export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved, onCreate, onHint }: Props) {
+export function GameMap({ games, average, onLocked, open, roleId, onOpen, onGrab, onRates, onMoved, onCreate, onHint }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const hinted = useRef('')
   const grab = useRef<{ entry: Entry; from: { at: Point; rates: Rates }; rates: Rates; back: () => void; start: Point; moved: boolean } | null>(null)
@@ -105,7 +109,7 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     // Au doigt, seul le jeu ouvert se déplace : faire défiler la page ne doit rien changer.
     if (e.button || (e.pointerType === 'touch' && entry.game.id !== open?.id)) return
     const rates = pickRates(entry.role)
-    grab.current = { entry, from: { at: items.find((i) => i.key === key(entry))!.at, rates }, rates, back: onGrab(entry), start: toMap(e), moved: false }
+    grab.current = { entry, from: { at: items.find((i) => i.key === key(entry))!.at, rates }, rates, back: onLocked ?? onGrab(entry), start: toMap(e), moved: false }
     e.currentTarget.setPointerCapture(e.pointerId)
   }
   const move = (e: PointerEvent) => {
@@ -117,8 +121,11 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
       const slack = (e.pointerType === 'touch' ? 10 : 4) * (SIZE[0] / width)
       if (Math.hypot(p[0] - g.start[0], p[1] - g.start[1]) < slack) return
       g.moved = true
+      if (onLocked) return
       onOpen(g.entry.game.id, g.entry.role.id)
     }
+    // L'invitation s'ouvre une fois le doigt levé, sinon elle apparaît sous lui.
+    if (onLocked) return
     // Le jeton garde sa place sous le doigt, même attrapé par le bord.
     const q: Point = [p[0] + g.from.at[0] - g.start[0], p[1] + g.from.at[1] - g.start[1]]
     const edge = nearestInside(q)
@@ -133,6 +140,7 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     grab.current = null
     if (!g?.moved) return
     swallow.current = true
+    if (onLocked) return onLocked()
     setDrag(null)
     onMoved(g.entry, g.rates, g.back)
   }
@@ -140,7 +148,7 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
   const cancel = () => {
     const g = grab.current
     grab.current = null
-    if (!g?.moved) return
+    if (!g?.moved || onLocked) return
     setDrag(null)
     g.back()
   }
@@ -150,7 +158,7 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     e.preventDefault()
     const here = items.find((i) => i.key === key(entry))!
     // Jeu fermé, les flèches passent d'un jeton à l'autre. Jeu ouvert, elles déplacent son jeton.
-    if (here.kind !== 'role') {
+    if (here.kind !== 'role' || onLocked) {
       const ahead = items
         .map((i) => ({ i, along: (i.at[0] - here.at[0]) * d[0] + (i.at[1] - here.at[1]) * d[1], off: Math.abs((i.at[0] - here.at[0]) * d[1]) + Math.abs((i.at[1] - here.at[1]) * d[0]) }))
         .filter((x) => x.along > 1)
@@ -173,6 +181,13 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     onRates(entry, { ...rates, at })
   }
 
+  // Ce que la moyenne dit des rôles déplacés : un rond vide, relié au jeton.
+  const ghosts = items.flatMap((i) => {
+    const mean = i.kind === 'dot' ? null : average?.(i.entry)
+    if (!mean) return []
+    const at = pointFor(mean)
+    return Math.hypot(at[0] - i.at[0], at[1] - i.at[1]) < 14 ? [] : [{ key: i.key, at, to: i.at }]
+  })
   const shape = items.filter((i) => i.kind === 'role')
   const mid = shape.reduce((s, i) => [s[0] + i.at[0] / shape.length, s[1] + i.at[1] / shape.length], [0, 0])
   const ring = [...shape].sort((a, b) => Math.atan2(a.at[1] - mid[1], a.at[0] - mid[0]) - Math.atan2(b.at[1] - mid[1], b.at[0] - mid[0]))
@@ -184,8 +199,9 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
     <div
       className="map"
       data-open={open ? '' : undefined}
+      data-locked={onLocked ? '' : undefined}
       role="group"
-      aria-label={open ? 'Jetons. Les flèches déplacent le jeton choisi.' : 'Jetons. Les flèches passent de l’un à l’autre, Entrée ouvre.'}
+      aria-label={open && !onLocked ? 'Jetons. Les flèches déplacent le jeton choisi.' : 'Jetons. Les flèches passent de l’un à l’autre, Entrée ouvre.'}
       ref={box}
       onPointerMove={(e) => {
         if (open || e.pointerType === 'touch') return
@@ -210,12 +226,13 @@ export function GameMap({ games, open, roleId, onOpen, onGrab, onRates, onMoved,
         }
         // Jeu ouvert, un clic dans le vide ne change rien : on déplace en glissant.
         if (open || !inside(p)) return
+        if (onLocked) return onLocked()
         hinted.current = ''
         onHint(null)
         onCreate(ratesAt(p), p)
       }}
     >
-      <Sets>{ring.length > 1 && !drag && <polygon key={open?.id} className="web" points={ring.map((i) => i.at.join(',')).join(' ')} />}</Sets>
+      <Sets>{ghosts.map((g) => <g key={g.key} className="ghost"><line x1={g.at[0]} y1={g.at[1]} x2={g.to[0]} y2={g.to[1]} /><circle cx={g.at[0]} cy={g.at[1]} r="9" /></g>)}{ring.length > 1 && !drag && <polygon key={open?.id} className="web" points={ring.map((i) => i.at.join(',')).join(' ')} />}</Sets>
       {items.map((i) => (
         <Token
           key={i.key}

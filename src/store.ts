@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import { clampRate, type Game, type Role } from './model'
 import { SEEDS, seedOf } from './seeds'
 
@@ -34,10 +34,50 @@ export function parseSaved(raw: string | null): Game[] {
   }
 }
 
+/** Un pas de l'historique : le classement d'avant, et le jeu concerné. */
+type Step = { before: Game[]; key: string; time: number; game: string; role: string }
+export type History = { saved: Game[]; past: Step[]; future: Step[] }
+type Action =
+  | { do: 'change'; to: (l: Game[]) => Game[]; key: string; time: number; game: string; role: string }
+  | { do: 'quiet'; to: (l: Game[]) => Game[] }
+  | { do: 'undo' }
+  | { do: 'redo' }
+  | { do: 'cancel'; key: string }
+const DEPTH = 200
+/** Deux frappes séparées de moins que ça font un seul pas. */
+const PAUSE = 1500
+
+/** Revenu à la moyenne : le jeu n'a plus rien de personnel. */
+const tidy = (l: Game[]) => l.filter((g) => JSON.stringify(g) !== JSON.stringify(seedOf(g.id)))
+
+export function history(s: History, a: Action): History {
+  if (a.do === 'quiet') return { ...s, saved: a.to(s.saved) }
+  if (a.do === 'undo') {
+    const last = s.past.at(-1)
+    return last ? { saved: last.before, past: s.past.slice(0, -1), future: [...s.future, { ...last, before: s.saved }] } : s
+  }
+  if (a.do === 'redo') {
+    const next = s.future.at(-1)
+    return next ? { saved: next.before, past: [...s.past, { ...next, before: s.saved }], future: s.future.slice(0, -1) } : s
+  }
+  const last = s.past.at(-1)
+  if (a.do === 'cancel') return last?.key === a.key ? { ...s, saved: last.before, past: s.past.slice(0, -1) } : s
+  const saved = tidy(a.to(s.saved))
+  if (JSON.stringify(saved) === JSON.stringify(s.saved)) return s
+  // Un geste entier, ou une phrase tapée d'une traite, s'annule d'un coup.
+  const same = last?.key === a.key && (a.key.startsWith('geste') || a.time - last.time < PAUSE)
+  const step = { before: same ? last.before : s.saved, key: a.key, time: a.time, game: a.game, role: a.role }
+  return { saved, past: [...(same ? s.past.slice(0, -1) : s.past), step].slice(-DEPTH), future: [] }
+}
+
+const merge = (saved: Game[]) => [...saved.filter((g) => !seedOf(g.id)), ...SEEDS.map((s) => saved.find((g) => g.id === s.id) ?? s)]
+
+/** Le classement perso : ses écarts avec la moyenne, et tout ce qu'il faut pour revenir en arrière. */
 export function useGames() {
-  const [saved, setSaved] = useState<Game[]>(() => {
-    try { return parseSaved(localStorage.getItem(KEY)) } catch { return [] }
+  const [state, send] = useReducer(history, null, (): History => {
+    try { return { saved: parseSaved(localStorage.getItem(KEY)), past: [], future: [] } } catch { return { saved: [], past: [], future: [] } }
   })
+  const { saved, past, future } = state
   const [persisted, setPersisted] = useState(true)
   useEffect(() => {
     const t = setTimeout(() => {
@@ -51,49 +91,23 @@ export function useGames() {
     addEventListener('pagehide', flush)
     return () => removeEventListener('pagehide', flush)
   }, [saved])
+  const games = useMemo(() => merge(saved), [saved])
 
-  const games = useMemo(() => {
-    const byId = new Map(saved.map((g) => [g.id, g]))
-    const seeds = SEEDS.map((s) => byId.get(s.id) ?? s)
-    return [...saved.filter((g) => !SEEDS.some((s) => s.id === g.id)), ...seeds]
-  }, [saved])
-
-  const put = useCallback((g: Game) => setSaved((l) => (l.some((x) => x.id === g.id) ? l.map((x) => (x.id === g.id ? g : x)) : [g, ...l])), [])
-  /** Retire un jeu ajouté, ou rend ses taux de départ à un repère. */
-  const drop = useCallback((id: string) => setSaved((l) => l.filter((x) => x.id !== id)), [])
-  const patchRole = useCallback((game: Game, roleId: string, patch: Partial<Role>) => {
-    setSaved((l) => {
-      const base = l.find((x) => x.id === game.id) ?? game
-      const next = { ...base, roles: base.roles.map((r) => (r.id === roleId ? { ...r, ...patch } : r)) }
-      // Revenu au départ : le jeu n'a plus rien de modifié.
-      if (JSON.stringify(next) === JSON.stringify(seedOf(game.id))) return l.filter((x) => x.id !== game.id)
-      return l.some((x) => x.id === game.id) ? l.map((x) => (x.id === game.id ? next : x)) : [next, ...l]
-    })
-  }, [])
-  /** Remet un rôle retiré à sa place. */
-  const putRole = useCallback((id: string, role: Role, at: number) => setSaved((l) => l.flatMap((g) => {
-    if (g.id !== id) return [g]
-    const back = { ...g, roles: [...g.roles.slice(0, at), role, ...g.roles.slice(at)] }
-    return JSON.stringify(back) === JSON.stringify(seedOf(id)) ? [] : [back]
-  })), [])
-  /** À appeler avant un déplacement : rend la fonction qui remet les taux, sans toucher à ce qui a été écrit depuis. */
-  const beforeMove = useCallback((game: Game, roleId: string) => {
-    const { micro, macro, meso, at } = game.roles.find((r) => r.id === roleId)!
-    return () => setSaved((l) => l.flatMap((g) => {
-      if (g.id !== game.id) return [g]
-      const back = { ...g, roles: g.roles.map((r) => (r.id === roleId ? { ...r, micro, macro, meso, at } : r)) }
-      // Revenu au départ : le jeu n'a plus rien de modifié.
-      return JSON.stringify(back) === JSON.stringify(seedOf(g.id)) ? [] : [back]
-    }))
-  }, [])
-  /** À appeler avant une remise à zéro ou une suppression : rend la fonction qui remet le jeu comme il était. */
-  const checkpoint = useCallback((id: string) => {
-    const before = saved.find((g) => g.id === id)
-    return () => setSaved((l) => {
-      if (!before) return l.filter((g) => g.id !== id)
-      return l.some((g) => g.id === id) ? l.map((g) => (g.id === id ? before : g)) : [before, ...l]
-    })
-  }, [saved])
+  const change = useCallback((key: string, game: string, role: string, to: (l: Game[]) => Game[]) => send({ do: 'change', to, key, time: Date.now(), game, role }), [])
+  const put = useCallback((key: string, g: Game, role = '') => change(key, g.id, role, (l) => (l.some((x) => x.id === g.id) ? l.map((x) => (x.id === g.id ? g : x)) : [g, ...l])), [])
+  /** Retire un jeu ajouté, ou rend ses taux moyens à un autre. */
+  const drop = useCallback((key: string, id: string) => change(key, id, '', (l) => l.filter((x) => x.id !== id)), [])
+  const reset = useCallback(() => change('tout', '', '', () => []), [])
+  const patchRole = useCallback((key: string, game: Game, roleId: string, patch: Partial<Role>) => change(key, game.id, roleId, (l) => {
+    const base = l.find((x) => x.id === game.id) ?? game
+    const next = { ...base, roles: base.roles.map((r) => (r.id === roleId ? { ...r, ...patch } : r)) }
+    return l.some((x) => x.id === game.id) ? l.map((x) => (x.id === game.id ? next : x)) : [next, ...l]
+  }), [])
+  /** Retouche sans pas d'historique : un jeu jamais nommé qu'on quitte. */
+  const quiet = useCallback((to: (l: Game[]) => Game[]) => send({ do: 'quiet', to }), [])
+  const undo = useCallback(() => send({ do: 'undo' }), [])
+  const redo = useCallback(() => send({ do: 'redo' }), [])
+  const cancel = useCallback((key: string) => send({ do: 'cancel', key }), [])
   const isSaved = useCallback((id: string) => saved.some((g) => g.id === id), [saved])
-  return { games, put, drop, patchRole, putRole, beforeMove, checkpoint, isSaved, persisted }
+  return { games, put, drop, reset, patchRole, quiet, undo, redo, cancel, isSaved, persisted, last: past.at(-1), next: future.at(-1) }
 }

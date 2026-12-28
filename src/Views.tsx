@@ -16,11 +16,11 @@ export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
     <div className="page two">
       <section>
         <h2>Tes débats</h2>
-        <p className="soft">{list.length ? '' : 'Aucun pour l’instant. '}Ici arrivent les rôles marqués « À débattre », et ceux que tu as sortis de leur zone de départ.</p>
+        <p className="soft">{list.length ? '' : 'Aucun pour l’instant. '}Ici arrivent les rôles marqués « À débattre », et ceux que tu as sortis de leur zone moyenne.</p>
         {list.map((e) => (
           <article key={`${e.game.id}:${e.role.id}`}>
             <h3>{fullName(e)}</h3>
-            <p className="places"><span>Toi <Zone rates={e.role} /></span>{e.model && e.differs && <span>Départ <Zone rates={e.model} /></span>}</p>
+            <p className="places"><span>Toi <Zone rates={e.role} /></span>{e.model && e.differs && <span>Moyenne <Zone rates={e.model} /></span>}</p>
             {e.role.why && <p>{e.role.why}</p>}
             <button type="button" className="link" onClick={() => onGo(e.game.id, e.role.id, 'textarea')}>{e.role.why ? 'Revoir ton argument' : 'Écrire un argument'}</button>
           </article>
@@ -28,7 +28,7 @@ export function Debates({ games, onGo }: { games: Game[]; onGo: Go }) {
       </section>
       <section>
         <h2>Contre la vidéo</h2>
-        <p className="soft">Le classement vient d’une vidéo de Cam. Pour ces jeux, les taux de départ ne suivent pas ce qui y est dit.</p>
+        <p className="soft">Le classement vient d’une vidéo de Cam. Pour ces jeux, les premiers taux ne suivent pas ce qui y est dit.</p>
         {CONTESTED.map((c) => (
           <article key={`${c.gameId}:${c.roleId}`}>
             <h3>{c.name}</h3>
@@ -89,3 +89,33 @@ export function Profile({ games, onGo }: { games: Game[]; onGo: Go }) {
     </div>
   )
 }
+
+/** Le mode d'emploi, dans l'ordre où on en a besoin. */
+export const HowTo = ({ onStart }: { onStart: () => void }) => (
+  <div className="page guide-page">
+    <h2>Comment ça marche</h2>
+    <ol>
+      <li>
+        <h3>Regarde la moyenne</h3>
+        <p>L’accueil montre la place de chaque jeu selon la moyenne de tous les classements. Personne ne peut la modifier à la main. Pour l’instant, c’est le classement de départ.</p>
+      </li>
+      <li>
+        <h3>Crée ton compte</h3>
+        <p>Les comptes ne sont pas encore ouverts. D’ici là, ton classement se garde dans ce navigateur, sans inscription. Personne d’autre ne le voit.</p>
+      </li>
+      <li>
+        <h3>Fais ton classement</h3>
+        <p>Dans « Mon classement », glisse un jeton sur le schéma ou règle ses trois taux. Le rond transparent te rappelle l’avis de tous. Un jeu se joue autrement selon le poste ? Divise-le par rôle.</p>
+      </li>
+      <li>
+        <h3>Change d’avis</h3>
+        <p>« Revenir à la moyenne » rend ses taux au rôle ouvert. Ctrl+Z annule, Ctrl+Maj+Z rétablit, même après une réinitialisation. L’historique repart de zéro quand tu fermes la page.</p>
+      </li>
+      <li>
+        <h3>Débats</h3>
+        <p>Écris ton argument et coche « À débattre » : le rôle arrive dans l’onglet Débats. Répondre aux autres viendra avec les comptes.</p>
+      </li>
+    </ol>
+    <button type="button" className="btn solid" onClick={onStart}>Faire mon classement</button>
+  </div>
+)
